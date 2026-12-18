@@ -50,14 +50,23 @@
         <option value="1">Birinchi agent ish boshlaganda</option>
         <option value="0">Faqat qo‘lda</option>
       </select>
-      <p>«Agent qo‘shish» orqali o‘zingiz tanlagan Codex sessiyasini stolga biriktiring. Ish tugagach, agent COWORK xonasida uxlaydi. Ba’zan qahva ichadi, o‘yin o‘ynaydi yoki mushukni silaydi.</p>
+      <p>«Agent qo‘shish» orqali o‘zingiz tanlagan AI sessiyasini stolga biriktiring. Ish tugagach, agent COWORK xonasida uxlaydi. Ba’zan qahva ichadi, o‘yin o‘ynaydi yoki mushukni silaydi.</p>
       <p>Tanlov shu kompyuterda saqlanadi. Boshqa sessiyani biriktirish uchun agent kartasini bosib, uni ofisdan ajrating.</p>
     </div>
     <form id="connect" hidden>
       <h2 id="connect-title">Agent qo‘shish</h2>
       <label for="nickname">Ofisdagi nomi</label>
       <input id="nickname" required maxlength="24" autocomplete="off">
-      <label for="session">Mahalliy Codex sessiyasi</label>
+      <label for="provider">AI manbasi</label>
+      <select id="provider">
+        <option value="">Barcha manbalar</option>
+        <option>Codex</option>
+        <option>Claude Code</option>
+        <option>Qwen Code</option>
+        <option>Gemini CLI</option>
+      </select>
+      <p>Codex avtomatik aniqlanadi. Boshqa manbalarni ilovadagi «AI ulash» menyusidan yoqing yoki terminalda hooks.cjs orqali ulang.</p>
+      <label for="session">Mahalliy sessiya</label>
       <select id="session" required></select>
       <p id="hint" role="status"></p>
       <div class="actions">

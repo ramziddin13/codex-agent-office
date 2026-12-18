@@ -201,7 +201,7 @@ function display(state){
   $('add').hidden=demo || !state || state.seats.every(Boolean);
   $('unlink').hidden=demo;
   online=!!state?.connected;
-  $('live').textContent=state?.demo?'Demo rejimi':online?'Codex ulangan':state?'Jurnal topilmadi':'Qayta ulanmoqda';
+  $('live').textContent=state?.demo?'Demo rejimi':online?'Ofis ulangan':state?'Jurnal topilmadi':'Qayta ulanmoqda';
   $('live').classList.toggle('ok',online);
   const n=state?.seats.filter(s=>s?.busy).length||0;
   if(online && previous>=0 && previous!==n)chime(n>previous);
@@ -240,9 +240,9 @@ function refresh(){
   if(selected<0)return;
   const s=agents[selected].session;
   $('agent-name').textContent=(s?.name||names[selected])+' · '+(selected+1)+'-stol';
-  $('desc').textContent=!online?'Codex bilan aloqa yo‘q.':s?.waiting?'Sessiya faollashishi kutilmoqda.':s?
+  $('desc').textContent=!online?'Faol manba topilmadi.':s?.waiting?'Sessiya faollashishi kutilmoqda.':s?
     s.kind+' · '+(s.busy?'Ishlayapti':activities[agents[selected].activity]):
-    'Bu o‘rin bo‘sh. Codex’da yangi vazifa boshlanganda agent ish stoliga boradi.';
+    'Bu o‘rin bo‘sh. Yangi vazifa boshlanganda agent ish stoliga boradi.';
   const seconds=s?Math.max(0,Math.floor(((s.busy?Date.now():s.end)-s.start)/1000)):0;
   $('elapsed').textContent=s && online && !s.waiting?(s.busy?'Ish vaqti':'Oxirgi ish davomiyligi')+' · '+Math.floor(seconds/60)+' daq '+seconds%60+' soniya':'';
 }
@@ -273,19 +273,22 @@ async function loadSessions(){
     const response=await fetch('/available',{headers:{'X-Office':'1'}});
     if(!response.ok)throw Error();
     const choices=await response.json();
+    const filter=$('provider').value;
     for(const s of choices){
+      if(filter && (filter==='Codex' ? ['Claude Code','Gemini CLI','Qwen Code'].includes(s.kind) : s.kind!==filter))continue;
       const time=new Date(s.start).toLocaleTimeString('en-GB');
       const label=s.kind+' · '+time+' · '+(s.busy?'Faol':'Tugagan')+' · '+s.key.slice(0,4);
       list.add(new Option(label,s.key));
     }
-    $('link').disabled=!choices.length;
-    $('hint').textContent=choices.length?
+    $('link').disabled=!list.length;
+    $('hint').textContent=list.length?
       'Sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Faqat tanlangan sessiya shu stolga ulanadi.':
-      'Bo‘sh sessiya topilmadi. Codex’da yangi suhbat ochib, vazifa bering. Keyin «Yangilash»ni bosing.';
+      'Bo‘sh sessiya topilmadi. Codex yoki ulangan CLI’da vazifa boshlang. Keyin «Yangilash»ni bosing.';
   } catch {
     $('hint').textContent='Sessiyalarni olish imkoni bo‘lmadi. Qayta urinib ko‘ring.';
   } finally {$('reload').disabled=false;}
 }
+$('provider').onchange=loadSessions;
 $('reload').onclick=loadSessions;
 async function changeSeat(i,payload){
   try {

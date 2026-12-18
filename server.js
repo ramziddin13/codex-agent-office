@@ -63,6 +63,7 @@ function startOffice(desktop) {
   const server = http.createServer((req,res) => {
     const p = req.url;
     const fail = () => {res.writeHead(404); res.end();};
+    if (desktop?.secret && req.headers['x-office-secret'] !== desktop.secret) return fail();
     if (req.headers.host !== host+':'+port || (req.headers.origin && req.headers.origin !== url) ||
         req.headers['sec-fetch-site'] === 'cross-site') return fail();
     res.setHeader('Cache-Control','no-store');

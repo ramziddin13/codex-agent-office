@@ -7,8 +7,11 @@ const hour = 3600000;
 const starts = new Set(['task_started', 'turn_started']);
 const ends = new Set(['task_complete', 'turn_complete', 'turn_aborted', 'shutdown_complete', 'task_failed']);
 
+const {readEvents} = require('./hooks.cjs');
+
 class Office {
-  constructor(home, onChange, seats) {
+  constructor(home, onChange, seats, eventHome = require('node:os').homedir()) {
+    this.eventHome = eventHome;
     this.dir = path.join(home, 'sessions');
     this.locks = path.join(home, 'thread-writer-locks');
     this.files = new Map();
@@ -110,8 +113,10 @@ class Office {
       key:s.key, kind:s.kind, busy:!!s.busy && Date.now()-s.last < hour,
       start:s.start, end:s.busy ? undefined : s.end
     }]));
+    const external = readEvents(this.eventHome);
+    for (const s of external) this.sessions.set(s.key,s);
     const state = {
-      connected:this.watching,
+      connected:this.watching || external.length>0,
       seats:this.seats.map(slot => {
         if (!slot) return null;
         const activity = this.sessions.get(slot.key);

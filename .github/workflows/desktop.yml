@@ -1,0 +1,57 @@
+name: Desktop beta
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+            extension: exe
+          - os: macos-15
+            platform: mac
+            arch: arm64
+            extension: dmg
+          - os: macos-15
+            platform: mac
+            arch: x64
+            extension: dmg
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npx --no-install electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
+      - if: runner.os == 'macOS'
+        run: |
+          hdiutil verify dist/*.dmg
+          codesign --verify --deep --strict dist/mac*/*.app
+      - uses: actions/attest-build-provenance@977bb373ede98d70efdf65b84cb5f73e068dcc2a
+        with:
+          subject-path: dist/*.${{ matrix.extension }}
+      - name: Upload only to matching draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(node -p "require('./package.json').version")
+          draft=$(gh api repos/$GITHUB_REPOSITORY/releases --jq ".[] | select(.draft and .tag_name==\"$tag\" and .target_commitish==\"$GITHUB_SHA\") | .id")
+          test -n "$draft"
+          gh release upload "$tag" dist/*.${{ matrix.extension }}

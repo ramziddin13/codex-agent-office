@@ -1,15 +1,17 @@
 {
   "name": "codex-agent-office",
   "productName": "Agent Office",
-  "version": "1.0.0",
+  "version": "2.0.0-beta.1",
   "private": true,
-  "description": "Agentlar ofisi for Windows",
+  "description": "Multi-AI Agent Office for Windows and macOS",
   "author": "ramziddin13",
   "main": "desktop.js",
   "scripts": {
     "start": "electron .",
     "demo": "electron . --demo",
-    "dist": "electron-builder --win nsis --x64"
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "test": "node --test test/*.test.cjs",
+    "dist:mac": "electron-builder --mac dmg --arm64 --x64 --publish never"
   },
   "build": {
     "appId": "uz.agentoffice.desktop",
@@ -22,16 +24,29 @@
       "art.js",
       "styles.css",
       "assets/icon.svg",
-      "assets/office.ico"
+      "assets/office.ico",
+      "hooks.cjs",
+      "assets/office.png"
     ],
     "win": {
       "icon": "assets/office.ico"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
       "artifactName": "AgentOffice-Setup-${version}.exe"
+    },
+    "extraResources": [
+      "hooks.cjs"
+    ],
+    "mac": {
+      "icon": "assets/office.png",
+      "category": "public.app-category.developer-tools",
+      "target": "dmg",
+      "artifactName": "AgentOffice-${version}-${arch}.dmg",
+      "identity": "-",
+      "hardenedRuntime": false
     }
   },
   "devDependencies": {

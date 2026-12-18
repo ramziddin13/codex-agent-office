@@ -2,8 +2,11 @@ const {app, BrowserWindow, Menu, Tray, Notification, screen, dialog} = require('
 const path = require('node:path');
 const startOffice = require('./server');
 
+const {providers,configure} = require('./hooks.cjs');
+const mac = process.platform==='darwin';
+const secret = require('node:crypto').randomBytes(32).toString('hex');
 const demo = process.argv.includes('--demo');
-const icon = path.join(__dirname, 'assets', 'office.ico');
+const icon = path.join(__dirname, 'assets', mac?'office.png':'office.ico');
 let win, tray, stop, normalBounds, previous = [];
 let quitting = false, pinned = false, notify = true;
 
@@ -36,14 +39,38 @@ function toggleMini() {
   menus();
 }
 
+async function integration(id,enable) {
+  const name = providers[id][0];
+  const file = path.join(app.getPath('home'),'.'+id,'settings.json');
+  const result = await dialog.showMessageBox(win,{
+    type:'question',title:name,buttons:['Bekor qilish',enable?'Ulash':'Ajratish'],defaultId:0,cancelId:0,
+    message: name + (enable ? ' hodisalari ulansinmi?' : ' hodisalari uzilsinmi?'),
+    detail: file+' fayli yangilanadi. Mavjud faylning zaxira nusxasi saqlanadi. '+
+      (enable?'Keyingi oynada ishonchli Node.js faylini tanlang. Hook barcha sessiyalarning xesh va vaqtlarini mahalliy saqlaydi.':'Ofis hooklari olib tashlanadi.')
+  });
+  if (result.response!==1) return;
+  try {
+    let node = process.execPath;
+    if (enable) {
+      const pick = await dialog.showOpenDialog(win,{title:mac?'Node.js (node)':'Node.js (node.exe)',
+        defaultPath:mac?'/opt/homebrew/bin':'C:/Program Files/nodejs',properties:['openFile']});
+      if (pick.canceled) return;
+      node = pick.filePaths[0];
+      if (path.basename(node).toLowerCase()!==(mac?'node':'node.exe')) throw Error('Node.js faylini tanlang.');
+    }
+    configure(app.getPath('home'),id,enable,node,path.join(app.isPackaged?process.resourcesPath:__dirname,'hooks.cjs'));
+    dialog.showMessageBox(win,{message:name+' sozlamalari yangilandi. CLI’ni qayta oching.'});
+  } catch {dialog.showErrorBox(name,'Sozlama saqlanmadi. CLI papkasi, fayl manzili va settings.json formatini tekshiring.');}
+}
+
 function menus() {
   const actions = [
-    {label: normalBounds ? 'Katta oyna' : 'Mini rejim', accelerator:'Ctrl+M', click:toggleMini},
+    {label: normalBounds ? 'Katta oyna' : 'Mini rejim', accelerator:'CmdOrCtrl+M', click:toggleMini},
     {label:'Doim tepada', type:'checkbox', checked:pinned || !!normalBounds, enabled:!normalBounds,
       click:item => { pinned = item.checked; win.setAlwaysOnTop(pinned); menus(); }},
     {label:'Vazifa tugaganda xabar berish', type:'checkbox', checked:notify, enabled:!demo,
       click:item => { notify = item.checked; menus(); }},
-    {label:'Windows bilan ishga tushirish', type:'checkbox', enabled:app.isPackaged,
+    {label:'Tizim bilan ishga tushirish', type:'checkbox', enabled:app.isPackaged,
       checked:app.isPackaged && app.getLoginItemSettings().openAtLogin,
       click:item => { app.setLoginItemSettings({openAtLogin:item.checked}); menus(); }},
     {type:'separator'},
@@ -53,11 +80,14 @@ function menus() {
       app.relaunch({args});
       app.quit();
     }},
-    {label:'Yashirish', accelerator:'Ctrl+W', click:() => win.hide()},
-    {label:'Chiqish', accelerator:'Ctrl+Q', click:() => app.quit()}
+    {label:'Yashirish', accelerator:'CmdOrCtrl+W', click:() => win.hide()},
+    {label:'Chiqish', accelerator:'CmdOrCtrl+Q', click:() => app.quit()}
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     {label:'Ofis', submenu:actions},
+    {label:'AI ulash',enabled:!demo,submenu:Object.entries(providers).map(([id,[label]])=>({
+      label,submenu:[{label:'Ulash',click:()=>integration(id,true)},{label:'Ajratish',click:()=>integration(id,false)}]
+    }))},
     {label:actions[0].label,click:toggleMini}
   ]));
   tray.setContextMenu(Menu.buildFromTemplate([{label:'Ofisni ochish',click:show},...actions]));
@@ -82,11 +112,17 @@ function ready(url) {
     show:false, icon, backgroundColor:'#101322',
     webPreferences:{sandbox:true,contextIsolation:true,nodeIntegration:false}
   });
+  win.webContents.session.webRequest.onBeforeSendHeaders((details,done)=>{
+    if (!details.url.startsWith(url+'/')) return done({cancel:true});
+    details.requestHeaders['X-Office-Secret']=secret;
+    done({requestHeaders:details.requestHeaders});
+  });
   win.webContents.setWindowOpenHandler(()=>({action:'deny'}));
   win.webContents.on('will-navigate',e=>e.preventDefault());
   win.webContents.session.setPermissionRequestHandler((_,__,respond)=>respond(false));
   win.on('close',e=>{ if (!quitting) { e.preventDefault(); win.hide(); } });
-  tray = new Tray(icon);
+  const trayIcon = mac ? require('electron').nativeImage.createFromPath(icon).resize({width:18,height:18}) : icon;
+  tray = new Tray(trayIcon);
   tray.setToolTip('Agent Office');
   tray.on('click',show);
   menus();
@@ -99,10 +135,11 @@ function ready(url) {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
+  app.on('activate',show);
   app.setAppUserModelId('uz.agentoffice.desktop');
   app.on('second-instance',show);
   app.on('before-quit',()=>{ quitting=true; stop?.(); tray?.destroy(); });
   app.whenReady().then(()=>{
-    stop = startOffice({directory:app.getPath('userData'),onState,ready});
+    stop = startOffice({secret,directory:app.getPath('userData'),onState,ready});
   });
 }
