@@ -6,7 +6,23 @@ Codex vazifalarini kichik piksel ofisida kuzating. Agentlar ish boshlanganda kom
 
 ![Demo rejimida uchta agent ish joyida, uchtasi dam olish xonasida](assets/preview.png)
 
-## Ishga tushirish
+## Windows 10 va 11 uchun ilova (x64)
+
+[Windows uchun yuklab olish](https://github.com/ramziddin13/codex-agent-office/releases/latest) · O‘rnatuvchi raqamli imzosiz. Windows ogohlantirish ko‘rsatishi mumkin.
+
+`AgentOffice-Setup-1.0.0.exe` faylini ishga tushiring. Ilovaga Node.js alohida o‘rnatilmaydi. **Ofis** menyusidan demo rejimiga o‘tish yoki jonli ofisga qaytish mumkin.
+
+| Tugma | Amal |
+|---|---|
+| Ctrl+M | Ofisni ekran burchagida kichik, doim tepada turadigan oynaga aylantirish yoki katta oynaga qaytarish |
+| Ctrl+W yoki × | Oynani yashirish. Qayta ochish uchun Windows soati yonidagi ofis belgisini bosing |
+| Ctrl+Q | Ilovadan butunlay chiqish |
+
+**Ofis** menyusida Windows bilan birga ishga tushirishni yoqish, oynani boshqa oynalar ustida saqlash va vazifa tugaganda bildirishnomalarni boshqarish mumkin. Jonli rejimda stollar dastlab bo‘sh. Ilova ulanishlarni o‘zining foydalanuvchi papkasida saqlaydi. Brauzer versiyasidagi ulanishlar avtomatik ko‘chirilmaydi.
+
+Windows uchun koddan yig‘ish uchun Node.js 22.12+ bilan `npm ci`, keyin `npm run dist` buyrug‘ini bajaring. O‘rnatuvchi `dist/` papkasiga yoziladi. Dasturlash paytida `npm start` yoki `npm run demo` orqali tekshiring.
+
+## Brauzerda ishga tushirish
 
 [Node.js](https://nodejs.org/) 22 yoki undan yangisini o‘rnating. ZIP faylini alohida papkaga oching. Qo‘shimcha paket kerak emas.
 

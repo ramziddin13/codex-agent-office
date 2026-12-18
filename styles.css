@@ -109,3 +109,11 @@ p { color: #c3c9df; margin-top: 16px; font-size: 15px; line-height: 1.55; }
   .person { gap: 10px; }
   .person canvas { width: 40px; }
 }
+
+/* The desktop mini window is 480 by 239 CSS pixels. */
+@media (max-width: 520px) and (max-height: 300px) and (orientation: landscape) {
+  main { width: 100vw; padding: 0; }
+  header, main > section:not(.scene), #lounge { display: none; }
+  .scene { border-radius: 0; pointer-events: none; }
+  #world { width: min(100vw, 201.25dvh); }
+}

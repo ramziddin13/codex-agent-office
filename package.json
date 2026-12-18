@@ -1,0 +1,41 @@
+{
+  "name": "codex-agent-office",
+  "productName": "Agent Office",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agentlar ofisi for Windows",
+  "author": "ramziddin13",
+  "main": "desktop.js",
+  "scripts": {
+    "start": "electron .",
+    "demo": "electron . --demo",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "uz.agentoffice.desktop",
+    "files": [
+      "desktop.js",
+      "server.js",
+      "sessions.js",
+      "index.html",
+      "app.js",
+      "art.js",
+      "styles.css",
+      "assets/icon.svg",
+      "assets/office.ico"
+    ],
+    "win": {
+      "icon": "assets/office.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "AgentOffice-Setup-${version}.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}
