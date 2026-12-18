@@ -37,7 +37,7 @@
       "allowElevation": false,
       "artifactName": "AgentOffice-Setup-${version}.exe"
     },
-    "extraResources": [
+    "asarUnpack": [
       "hooks.cjs"
     ],
     "mac": {

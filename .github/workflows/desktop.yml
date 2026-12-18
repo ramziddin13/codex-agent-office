@@ -39,6 +39,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npx --no-install electron-builder --${{ matrix.platform }} --${{ matrix.arch }} --publish never
+      - name: Check packaged integration
+        shell: bash
+        run: |
+          helper=$(find dist -path '*/app.asar.unpacked/hooks.cjs' -print -quit)
+          test -n "$helper"
+          cmp hooks.cjs "$helper"
       - if: runner.os == 'macOS'
         run: |
           hdiutil verify dist/*.dmg
@@ -54,4 +60,4 @@ jobs:
           tag=v$(node -p "require('./package.json').version")
           draft=$(gh api repos/$GITHUB_REPOSITORY/releases --jq ".[] | select(.draft and .tag_name==\"$tag\" and .target_commitish==\"$GITHUB_SHA\") | .id")
           test -n "$draft"
-          gh release upload "$tag" dist/*.${{ matrix.extension }}
+          gh release upload "$tag" --clobber dist/*.${{ matrix.extension }}

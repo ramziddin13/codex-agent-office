@@ -58,7 +58,7 @@ async function integration(id,enable) {
       node = pick.filePaths[0];
       if (path.basename(node).toLowerCase()!==(mac?'node':'node.exe')) throw Error('Node.js faylini tanlang.');
     }
-    configure(app.getPath('home'),id,enable,node,path.join(app.isPackaged?process.resourcesPath:__dirname,'hooks.cjs'));
+    configure(app.getPath('home'),id,enable,node,path.join(app.isPackaged?path.join(process.resourcesPath,'app.asar.unpacked'):__dirname,'hooks.cjs'));
     dialog.showMessageBox(win,{message:name+' sozlamalari yangilandi. CLI’ni qayta oching.'});
   } catch {dialog.showErrorBox(name,'Sozlama saqlanmadi. CLI papkasi, fayl manzili va settings.json formatini tekshiring.');}
 }

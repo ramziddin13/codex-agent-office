@@ -1,12 +1,33 @@
 # Agentlar ofisi
 
-Codex vazifalarini kichik piksel ofisida kuzating. Agentlar ish boshlanganda kompyuter oldiga boradi, vazifa tugagach COWORK xonasiga qaytadi. Ular divanda uxlaydi, ba’zan qahva ichadi, o‘yin avtomatida o‘ynaydi yoki mushukni silaydi.
+Codex, Claude Code, Qwen Code va Gemini CLI vazifalarini kichik piksel ofisida kuzating. Agentlar ish boshlanganda kompyuter oldiga boradi, vazifa tugagach COWORK xonasiga qaytadi. Ular divanda uxlaydi, ba’zan qahva ichadi, o‘yin avtomatida o‘ynaydi yoki mushukni silaydi.
 
 [ZIP yuklab olish](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip) · [English quick start](#english-quick-start)
 
 ![Demo rejimida uchta agent ish joyida, uchtasi dam olish xonasida](assets/preview.png)
 
-## Windows 10 va 11 uchun ilova (x64)
+## Agent Office 2.0 beta · Windows va macOS
+
+[Sinov versiyasi](https://github.com/ramziddin13/codex-agent-office/releases/tag/v2.0.0-beta.1) uchun Windows x64 (.exe), Apple Silicon (arm64.dmg) yoki Intel Mac (x64.dmg) faylini tanlang. macOS menyusida Ctrl o‘rniga Command ishlatiladi. Windows paketi joriy foydalanuvchi uchun mo‘ljallangan.
+
+**Imzo va tekshiruv.** Windows paketi Authenticode bilan imzolanmagan. Mac ilovasida mahalliy ad hoc imzo bor, Apple Developer ID va notarizatsiya yo‘q. Tizim bloklasa, himoyani o‘chirmang. Quyidagi brauzer versiyasidan foydalaning. GitHub CLI bilan yuklangan faylning kelib chiqishini tekshirish mumkin. FAYL o‘rniga haqiqiy yo‘lni yozing.
+
+    gh attestation verify FAYL --repo ramziddin13/codex-agent-office
+
+### Claude Code, Qwen Code va Gemini CLI
+
+1. Kerakli CLI dasturini sozlab, bir marta oching. Ixtiyoriy ulanish uchun Node.js 22+ kerak. Codex ulanishiga bu qadam kerak emas.
+2. Jonli rejimda **AI ulash → dastur nomi → Ulash** tugmasini bosing. Tasdiqlaganingizdan so‘ng ishonchli Node.js faylini tanlang. Windows uchun node.exe, macOS uchun node kerak. Ilovani doimiy joyiga ko‘chirib bo‘lgach ulang.
+3. CLI’ni qayta oching, hook ruxsatlarini tekshiring va vazifa bering. **+ Agent qo‘shish → AI manbasi → Mahalliy sessiya → Ulash** orqali stol tanlang.
+4. Ulanishni bekor qilish uchun **AI ulash → dastur nomi → Ajratish** tugmasini bosing. Ilovani o‘chirishdan avval ham shu amalni bajaring. Stolni bo‘shatishning o‘zi hooklarni o‘chirmaydi.
+
+Terminalda loyiha papkasidan `node hooks.cjs enable claude` buyrug‘i ham ishlaydi. Boshqa nomlar `qwen` va `gemini`. Uzish uchun enable o‘rniga disable yozing. Bu usulda loyiha papkasini ko‘chirmang.
+
+Ulanish foydalanuvchining .claude, .qwen yoki .gemini papkasidagi settings.json fayliga buyruq qo‘shadi. Mavjud sozlamalardan yonida .bak nusxasi qoladi. U maxfiy bo‘lishi mumkin. Faqat oddiy JSON qo‘llanadi. Hook faolligida barcha tegishli sessiyalar hodisalari mahalliy qayta ishlanadi. Hook kirishidagi suhbat matni diskka yozilmaydi. ~/.agent-office/events ichida manba, sessiya xeshi va vaqtlar qoladi. Ikki soatdan eski yozuvlar ko‘rsatilmaydi. Uzilgandan keyin saqlangan metama’lumotlarni qo‘lda o‘chirishingiz mumkin.
+
+Dasturchilar uchun `npm test` sinovlarni ishga tushiradi. macOS da `npm run dist:mac` ikkala arxitektura uchun paket yig‘adi.
+
+## Windows 10 va 11 uchun 1.0 versiyasi (x64)
 
 [Windows uchun yuklab olish](https://github.com/ramziddin13/codex-agent-office/releases/latest) · O‘rnatuvchi raqamli imzosiz. Windows ogohlantirish ko‘rsatishi mumkin.
 
@@ -67,7 +88,7 @@ Codex jurnal formati o‘zgarsa, ayrim holatlar ko‘rinmasligi mumkin. Bir soat
 
 ## English quick start
 
-A local pixel-art office for up to six simultaneous Codex sessions, with an Uzbek interface. Install Node.js 22 or newer, extract the [ZIP](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip), then open a terminal in the extracted folder. No npm packages or API keys are required by the viewer.
+A local pixel-art office for up to six sessions across Codex, Claude Code, Qwen Code and Gemini CLI, with an Uzbek interface. Install Node.js 22 or newer, extract the [ZIP](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip), then open a terminal in the extracted folder. No npm packages or API keys are required by the viewer.
 
 - Run `node server.js --demo` for a simulated office without reading Codex files.
 - Run `node server.js` for an empty office. Start a task in your local Codex app or CLI. Click **+ Agent qo‘shish** (add agent), enter a display name, choose a session by its latest task start time and click **Ulash** (connect). Click **Yangilash** to refresh the list.
