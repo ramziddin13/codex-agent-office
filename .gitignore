@@ -1,0 +1,11 @@
+node_modules/
+settings.json
+.env*
+.codex/
+*.jsonl
+*.sqlite*
+*.log
+*.lnk
+work/
+.DS_Store
+Thumbs.db

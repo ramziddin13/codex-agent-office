@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agentlar ofisi</title>
+  <link rel="icon" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="/assets/icon.svg" alt="" width="36" height="36">
+      <h1>Agentlar ofisi</h1>
+      <span id="live" role="status">Ulanmoqda</span>
+      <nav aria-label="Ofis boshqaruvi">
+        <button id="sound" title="Ovozni yoqish" aria-label="Ovozni yoqish" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="off" d="m17 10 5 5m0-5-5 5"/><path class="on" d="M17 9q3 3 0 6m3-9q5 6 0 12"/></svg>
+        </button>
+        <button id="settings" title="Sozlamalar" aria-label="Sozlamalar">
+          <svg viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
+        </button>
+        <button id="full" title="To‘liq ekran" aria-label="To‘liq ekran">
+          <svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+        </button>
+      </nav>
+    </header>
+    <section class="scene" aria-label="Virtual ofis">
+      <canvas id="world" width="1280" height="636" role="img" aria-label="Chapda oltita ish stoli, o‘ngda dam olish xonasi"></canvas>
+      <canvas id="lounge" width="530" height="636" role="img" aria-label="COWORK dam olish xonasi"></canvas>
+    </section>
+    <section aria-label="Agentlar holati">
+      <div class="row">
+        <h2>Jamoa</h2>
+        <span id="count"></span>
+        <span id="extra"></span>
+        <time id="clock"></time>
+      </div>
+      <div id="team"></div>
+    </section>
+  </main>
+  <dialog id="panel">
+    <form method="dialog"><button aria-label="Yopish"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></form>
+    <div id="options">
+      <h2>Ofis sozlamalari</h2>
+      <label for="auto">Oyna qachon ochilsin?</label>
+      <select id="auto">
+        <option value="2">Kamida 2 ta agent ishlaganda</option>
+        <option value="1">Birinchi agent ish boshlaganda</option>
+        <option value="0">Faqat qo‘lda</option>
+      </select>
+      <p>Codex konsolida odatdagidek topshiriq bering. Har bir faol sessiya yoki yordamchi agent bitta stolga biriktiriladi. Ish tugagach, robot COWORK xonasiga qaytadi.</p>
+      <p>Olti o‘rindan ortiq faol sessiyalar alohida sanaladi. Ofis faqat shu kompyuterdagi Codex jurnallarini kuzatadi.</p>
+    </div>
+    <div id="details" hidden>
+      <h2 id="agent-name"></h2>
+      <p id="desc"></p>
+      <p id="elapsed"></p>
+    </div>
+  </dialog>
+</body>
+</html>
