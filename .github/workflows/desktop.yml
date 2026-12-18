@@ -13,11 +13,11 @@ jobs:
             platform: win
             arch: x64
             extension: exe
-          - os: macos-15
+          - os: macos-26
             platform: mac
             arch: arm64
             extension: dmg
-          - os: macos-15
+          - os: macos-26
             platform: mac
             arch: x64
             extension: dmg
