@@ -1,10 +1,10 @@
 # Agentlar ofisi
 
-Codex vazifalarini kichik piksel ofisida kuzating. Robotlar ish boshlanganda kompyuter oldiga boradi, vazifa tugagach COWORK xonasiga qaytadi.
+Codex vazifalarini kichik piksel ofisida kuzating. Agentlar ish boshlanganda kompyuter oldiga boradi, vazifa tugagach COWORK xonasiga qaytadi. Ular divanda uxlaydi, ba’zan qahva ichadi, o‘yin avtomatida o‘ynaydi yoki mushukni silaydi.
 
 [ZIP yuklab olish](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip) · [English quick start](#english-quick-start)
 
-![Demo rejimida uchta robot ish joyida, uchtasi dam olish xonasida](assets/preview.png)
+![Demo rejimida uchta agent ish joyida, uchtasi dam olish xonasida](assets/preview.png)
 
 ## Ishga tushirish
 
@@ -15,7 +15,9 @@ Codex vazifalarini kichik piksel ofisida kuzating. Robotlar ish boshlanganda kom
 | Codex’siz sinab ko‘rish | `demo.cmd` | `node server.js --demo` |
 | O‘z Codex sessiyalaringizni kuzatish | `start.cmd` | `node server.js` |
 
-Demo rejimida robotlar har 11 soniyada joy almashadi. Demo Codex fayllarini o‘qimaydi.
+Demo rejimida har 11 soniyada ishlayotgan agentlar tarkibi o‘zgaradi. Demo Codex fayllarini o‘qimaydi.
+
+Ikkala rejimda ham agentlar COWORK xonasida navbat bilan qahva ichadi, o‘ynaydi yoki mushukni silaydi. Bir agent mashg‘ulotini tugatgach, keyingisi kamida 45 soniya kutadi. Yangi vazifa kelsa, agent darhol ish stoliga yo‘l oladi.
 
 Oyna ochilmasa, brauzerda [demo](http://127.0.0.1:47861/) yoki [jonli ofis](http://127.0.0.1:47860/) manziliga kiring. Serverni to‘xtatish uchun terminalda **Ctrl+C** bosing.
 
@@ -25,14 +27,14 @@ Jonli ofis birinchi marta **oltita bo‘sh stol** bilan ochiladi. Agentlar avtom
 
 1. Shu kompyuterda Codex’ni oching va vazifa bering.
 2. Ofisda **+ Agent qo‘shish** tugmasini yoki bo‘sh stolni bosing.
-3. Robotga nom bering. Mahalliy sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Ro‘yxat bo‘sh bo‘lsa, **Yangilash** tugmasini bosing.
-4. **Ulash** tugmasini bosing. Endi aynan shu suhbatdagi vazifalar robotni harakatga keltiradi.
+3. Agentga nom bering. Mahalliy sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Ro‘yxat bo‘sh bo‘lsa, **Yangilash** tugmasini bosing.
+4. **Ulash** tugmasini bosing. Endi aynan shu suhbatdagi vazifalar agentni harakatga keltiradi.
 
 Har bir stolga bittadan sessiya ulanadi. Agent kartasidagi **Ofisdan ajratish** tugmasi stolni bo‘shatadi. Codex’dagi vazifa davom etadi. Yangi suhbat uchun boshqa bo‘sh stolni tanlang yoki eskisini ajrating.
 
 ## Boshqaruv
 
-- Robot yoki uning kartasini bosib, ish davomiyligini ko‘ring.
+- Agent yoki uning kartasini bosib, ish davomiyligini ko‘ring.
 - Karnay tugmasi bilan ovozli bildirishnomalarni yoqing.
 - `node server.js --watch` buyrug‘i bilan fon kuzatuvini boshlang. Terminalni ochiq qoldiring. Dastlab oyna ikki agent birga ishlaganda ochiladi. Sozlamalarda bu chegarani o‘zgartirish mumkin.
 - `--no-open` parametrini qo‘shsangiz, ilova brauzerni avtomatik ochmaydi.
@@ -53,7 +55,7 @@ A local pixel-art office for up to six simultaneous Codex sessions, with an Uzbe
 
 - Run `node server.js --demo` for a simulated office without reading Codex files.
 - Run `node server.js` for an empty office. Start a task in your local Codex app or CLI. Click **+ Agent qo‘shish** (add agent), enter a display name, choose a session by its latest task start time and click **Ulash** (connect). Click **Yangilash** to refresh the list.
-- Each of the six desks remembers one session. Only the sessions you select appear in the office. Click a robot and choose **Ofisdan ajratish** to free its desk without interrupting the task.
+- Each of the six desks remembers one session. Only the sessions you select appear in the office. Click a character and choose **Ofisdan ajratish** to free its desk without interrupting the task.
 - Run `node server.js --watch` to open the office automatically when two sessions are active. Keep the process running. Use `--no-open` to disable browser launch.
 - Press **Ctrl+C** to stop. Set `AGENT_OFFICE_PORT` to change the local port.
 

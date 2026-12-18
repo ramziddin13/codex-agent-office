@@ -1,7 +1,7 @@
 import {createWorld, portrait, rests, desks} from './art.js';
 
 const $=id=>document.getElementById(id);
-const names=rests.map((_,i)=>'Agent '+(i+1));
+const names=['Aziz','Madina','Sardor','Sevara','Jasur','Laylo'];
 const world=$('world');
 const lounge=$('lounge');
 const paint=createWorld(world,lounge);
@@ -14,34 +14,160 @@ const agents=rests.map(([x,y],i)=>{
   $('team').append(button);
   portrait(button.firstChild,i);
   button.addEventListener('click',()=>showPanel(i));
-  const [dx,dy]=desks[i],lower=i>=3;
-  const path=[[x,y],[x,lower?296:170],[412,lower?296:170],[412,198],[362,198]];
-  if(lower)path.push([362,297]);
-  path.push([dx,lower?297:198],[dx,dy]);
-  return {x,y,path,button,atDesk:false,walking:false,dir:0,pos:0,target:0,session:null};
+  const [dx,dy]=desks[i], lower=i>=3;
+  const junction=[424,166], door=[424,198], bottom=[424,282];
+  const lane=[x,lower?282:166];
+  // Each route starts at the same junction. A new task can interrupt any trip.
+  const routes={
+    sleep:[junction,...(lower?[door,bottom]:[]),lane,[x,y]],
+    coffee:[junction,[424,106],[462,106]],
+    play:[junction,[580,166],[580,203],[590,203]],
+    work:[junction,door,[352,198],...(lower?[[352,297]]:[]),[dx,lower?297:198],[dx,dy]]
+  };
+  return {x,y,routes,button,visible:false,atDesk:false,walking:false,dir:0,
+    route:routes.sleep,pos:routes.sleep.length-1,goal:'sleep',activity:'sleep',elapsed:0,delay:0,session:null};
 });
 
-function move(s,dt){
-  if(s.delay>0 && !reduced.matches){s.delay-=dt;return;}
-  const direction=Math.sign(s.target-s.pos);
-  const to=direction>0?Math.floor(s.pos)+1:Math.ceil(s.pos)-1;
-  s.walking=direction!==0;
-  s.dir=0;
-  if(direction){
-    const [x,y]=s.path[to], [fromX,fromY]=s.path[to-direction];
-    const dist=Math.hypot(x-fromX,y-fromY);
-    const amount=dt*146/dist;
-    s.dir=Math.sign(x-fromX);
-    if(reduced.matches)s.pos=s.target;
-    else if(amount>=Math.abs(s.pos-to))s.pos=to;
-    else s.pos+=direction*amount;
-    const [a,b]=s.path[Math.floor(s.pos)], [u,v]=s.path[Math.ceil(s.pos)];
-    const f=s.pos%1;
-    s.x=a+f*(u-a);s.y=b+f*(v-b);
-    s.walking=s.pos!==s.target;
-    if(!s.walking) s.dir=0;
+const activities={
+  sleep:'Uxlayapti', coffee:'Qahva ichyapti', play:'O‘ynayapti', work:'Ishlayapti',
+  pet:'Mushukni silayapti', walking:'Yo‘lda'
+};
+const breaks=[
+  {kind:'coffee',duration:8},
+  {kind:'play',duration:11},
+  {kind:'pet',duration:5}
+];
+const breakGap=45;
+let turn=0, nextBreak=0, waitForBreak=breakGap;
+
+// Use the open strips in front of the sofas, away from the coffee table.
+const naps=[[462,297],[565,297],[546,217],[462,217]];
+const cat={x:462,y:297,spot:0,dir:-1,phase:'sleep',elapsed:0,route:[]};
+function updateCat(dt){
+  if(reduced.matches){
+    [cat.x,cat.y]=naps[cat.spot];
+    cat.phase='sleep';cat.route=[];cat.elapsed=0;
+    return;
   }
-  s.atDesk=s.pos===s.path.length-1;
+  if(!online)return;
+  cat.elapsed+=dt;
+  if(agents.some(s=>s.goal==='pet' || s.activity==='pet'))return;
+  if(cat.phase==='sleep'){
+    if(cat.elapsed>=21){
+      cat.phase='wake';
+      cat.elapsed=0;
+    }
+    return;
+  }
+  if(cat.phase==='wake'){
+    if(cat.elapsed<1.6)return;
+    const [x,y]=naps[(cat.spot+1)%naps.length];
+    if(cat.y!==y){
+      const aisle=x>500?601:417;
+      cat.route.push([aisle,cat.y],[aisle,y]);
+    }
+    cat.route.push([x,y]);
+    cat.phase='walk';
+    cat.elapsed=0;
+  }
+  const [x,y]=cat.route[0];
+  const distance=Math.hypot(x-cat.x,y-cat.y);
+  if(x!==cat.x)cat.dir=Math.sign(x-cat.x);
+  if(distance<=dt*48){
+    cat.x=x;cat.y=y;
+    cat.route.shift();
+    if(!cat.route.length){
+      cat.spot=(cat.spot+1)%naps.length;
+      cat.phase='sleep';
+      cat.dir=-1;
+      cat.elapsed=0;
+    }
+  }else{
+    cat.x+=(x-cat.x)*dt*48/distance;
+    cat.y+=(y-cat.y)*dt*48/distance;
+  }
+}
+
+function updateBreaks(dt){
+  if(!online || reduced.matches){
+    agents.forEach(s=>{if(!s.session?.busy)s.goal='sleep';});
+    return;
+  }
+  // Use one timer for the whole room so independent breaks never start together.
+  for(const b of breaks){
+    const current=agents.find(s=>s.goal===b.kind);
+    if(current){
+      if(current.activity===b.kind && current.elapsed>=b.duration)current.goal='sleep';
+      return;
+    }
+  }
+  waitForBreak=Math.max(0,waitForBreak-dt);
+  if(waitForBreak>0)return;
+  const {kind}=breaks[nextBreak];
+  if(kind==='pet' && (cat.phase!=='sleep' || cat.elapsed<3 || cat.elapsed>=16))return;
+  for(let offset=0;offset<agents.length;offset++){
+    const i=(turn+offset)%agents.length,s=agents[i];
+    if(!s.visible || s.goal!=='sleep' || s.activity!=='sleep' || s.elapsed<15 || s.session?.busy)continue;
+    if(kind==='pet'){
+      const [junction,door]=s.routes.work;
+      s.routes.pet=[junction,door,[424,cat.y],[cat.x-27,cat.y]];
+    }
+    s.goal=kind;
+    turn=(i+1)%agents.length;
+    nextBreak=(nextBreak+1)%breaks.length;
+    waitForBreak=breakGap;
+    break;
+  }
+}
+
+function move(s,dt){
+  const target=s.routes[s.goal];
+  if(reduced.matches || !s.visible){
+    s.route=target;
+    s.pos=target.length-1;
+    s.delay=0;
+  } else if(s.delay>0){
+    s.delay-=dt;
+    return;
+  }
+  let direction=1;
+  if(s.route!==target){
+    let shared=0;
+    while(s.route[shared+1] && s.route[shared+1]===target[shared+1])shared++;
+    if(s.pos<=shared)s.route=target;
+    else direction=-1;
+  }
+  const to=direction>0?Math.floor(s.pos)+1:Math.ceil(s.pos)-1;
+  if(s.route[to]){
+    const [a,b]=s.route[to-direction], [u,v]=s.route[to];
+    const speed=s.goal==='work'?146:72;
+    const step=dt*speed/Math.hypot(u-a,v-b);
+    s.dir=Math.sign(u-a);
+    s.pos=step>=Math.abs(s.pos-to)?to:s.pos+step*direction;
+  }
+  const [a,b]=s.route[Math.floor(s.pos)], [u,v]=s.route[Math.ceil(s.pos)];
+  const f=s.pos%1;
+  s.x=a+f*(u-a);
+  s.y=b+f*(v-b);
+  s.walking=s.route!==target || s.pos!==target.length-1;
+  const activity=s.walking?'walking':s.goal;
+  if(activity!==s.activity){
+    s.activity=activity;
+    s.elapsed=0;
+    if(selected>=0 && agents[selected]===s)refresh();
+  }
+  s.elapsed+=dt;
+  s.atDesk=activity==='work';
+  if(!s.walking)s.dir=0;
+  updateLabel(s);
+}
+
+function updateLabel(s){
+  const label=!s.visible?'+ Agent qo‘shish':!online?'Ulanmoqda':s.session?.busy?'Ishlayapti':s.session?.waiting?'Kutilmoqda':activities[s.activity];
+  if(s.label!==label){
+    s.button.querySelector('.state').textContent=label;
+    s.label=label;
+  }
 }
 
 let last=0;
@@ -49,8 +175,10 @@ function frame(ms){
   if(ms-last>=33){
     const dt=Math.min(.08,(ms-last)/1000);
     last=ms;
+    updateBreaks(dt);
+    updateCat(dt);
     agents.forEach(s=>move(s,dt));
-    paint(agents,reduced.matches?1:ms/1000);
+    paint(agents,reduced.matches?1:ms/1000,cat);
   }
   requestAnimationFrame(frame);
 }
@@ -86,22 +214,24 @@ function display(state){
     if(state){
       s.session=data;
       s.visible=demo || !!data;
-      if(!s.visible) {
-        s.pos=0;s.target=0;s.atDesk=false;s.walking=false;
+      if(!s.visible){
+        s.goal='sleep';
+        s.route=s.routes.sleep;
+        s.pos=s.route.length-1;
+        s.elapsed=0;
+        s.atDesk=s.walking=false;
         [s.x,s.y]=rests[i];
       }
-      const next=data?.busy?s.path.length-1:0;
-      if(s.target!==next){
+      if(Boolean(data?.busy)!==(s.goal==='work')){
         s.delay=stagger;
         stagger+=.12;
-        s.target=next;
+        s.goal=data?.busy?'work':'sleep';
       }
     }
     s.button.classList.toggle('busy',!!data?.busy);
     s.button.classList.toggle('empty',!s.visible);
     s.button.querySelector('strong').textContent=s.visible?s.session?.name||names[i]:(i+1)+'-stol';
-    s.button.querySelector('.state').textContent=!s.visible?'+ Agent qo‘shish':
-      !online?'Ulanmoqda':data?.busy?'Ishlayapti':data?.waiting?'Kutilmoqda':data?'Dam olyapti':'Tayyor';
+    updateLabel(s);
   });
   refresh();
 }
@@ -111,8 +241,8 @@ function refresh(){
   const s=agents[selected].session;
   $('agent-name').textContent=(s?.name||names[selected])+' · '+(selected+1)+'-stol';
   $('desc').textContent=!online?'Codex bilan aloqa yo‘q.':s?.waiting?'Sessiya faollashishi kutilmoqda.':s?
-    s.kind+' · '+(s.busy?'Ishlayapti':'Dam olyapti'):
-    'Bu o‘rin bo‘sh. Codex’da yangi vazifa boshlanganda robot ish stoliga boradi.';
+    s.kind+' · '+(s.busy?'Ishlayapti':activities[agents[selected].activity]):
+    'Bu o‘rin bo‘sh. Codex’da yangi vazifa boshlanganda agent ish stoliga boradi.';
   const seconds=s?Math.max(0,Math.floor(((s.busy?Date.now():s.end)-s.start)/1000)):0;
   $('elapsed').textContent=s && online && !s.waiting?(s.busy?'Ish vaqti':'Oxirgi ish davomiyligi')+' · '+Math.floor(seconds/60)+' daq '+seconds%60+' soniya':'';
 }
