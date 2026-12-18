@@ -15,9 +15,20 @@ Codex vazifalarini kichik piksel ofisida kuzating. Robotlar ish boshlanganda kom
 | Codex’siz sinab ko‘rish | `demo.cmd` | `node server.js --demo` |
 | O‘z Codex sessiyalaringizni kuzatish | `start.cmd` | `node server.js` |
 
-Demo rejimida robotlar har 11 soniyada joy almashadi. Demo Codex fayllarini o‘qimaydi. Jonli rejimda Codex’ni odatdagidek ishlating. Har bir faol sessiya yoki yordamchi agent bitta robot bilan ko‘rsatiladi. Oltitadan oshsa, qolganlari alohida sanaladi.
+Demo rejimida robotlar har 11 soniyada joy almashadi. Demo Codex fayllarini o‘qimaydi.
 
 Oyna ochilmasa, brauzerda [demo](http://127.0.0.1:47861/) yoki [jonli ofis](http://127.0.0.1:47860/) manziliga kiring. Serverni to‘xtatish uchun terminalda **Ctrl+C** bosing.
+
+## O‘z agentingizni ulash
+
+Jonli ofis birinchi marta **oltita bo‘sh stol** bilan ochiladi. Agentlar avtomatik qo‘shilmaydi.
+
+1. Shu kompyuterda Codex’ni oching va vazifa bering.
+2. Ofisda **+ Agent qo‘shish** tugmasini yoki bo‘sh stolni bosing.
+3. Robotga nom bering. Mahalliy sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Ro‘yxat bo‘sh bo‘lsa, **Yangilash** tugmasini bosing.
+4. **Ulash** tugmasini bosing. Endi aynan shu suhbatdagi vazifalar robotni harakatga keltiradi.
+
+Har bir stolga bittadan sessiya ulanadi. Agent kartasidagi **Ofisdan ajratish** tugmasi stolni bo‘shatadi. Codex’dagi vazifa davom etadi. Yangi suhbat uchun boshqa bo‘sh stolni tanlang yoki eskisini ajrating.
 
 ## Boshqaruv
 
@@ -30,7 +41,9 @@ Oyna ochilmasa, brauzerda [demo](http://127.0.0.1:47861/) yoki [jonli ofis](http
 
 Jonli rejim shu kompyuterdagi `CODEX_HOME/sessions` papkasini kuzatadi. `CODEX_HOME` belgilanmagan bo‘lsa, foydalanuvchining `~/.codex/sessions` papkasi ishlatiladi. Ofis vazifa bermaydi va agentlarni ishga tushirmaydi.
 
-Brauzerga robot holati, manba turi, vaqtlar va hisoblagichlar uzatiladi. Agent nomlari, sessiya identifikatorlari va suhbat matni uzatilmaydi. Server faqat `127.0.0.1` manzilida ishlaydi. Oyna sozlamasi mahalliy `settings.json` faylida saqlanadi.
+Server faqat `127.0.0.1` manzilida ishlaydi. U mahalliy jurnallardan sessiyalarni topadi. Brauzerga holat, vaqt, manba turi, siz tanlagan nom va sessiyaning qisqartirilgan xeshi uzatiladi. Asl sessiya identifikatori, Codex’dagi agent nomi va suhbat matni brauzerga yuborilmaydi.
+
+Stolga biriktirilgan nomlar, xeshlar va oyna sozlamalari mahalliy `settings.json` faylida saqlanadi. Bu faylni boshqalarga bermang. Git uni e’tiborsiz qoldiradi.
 
 Codex jurnal formati o‘zgarsa, ayrim holatlar ko‘rinmasligi mumkin. Bir soat yangi hodisa kelmagan sessiya faol ro‘yxatdan chiqadi.
 
@@ -39,8 +52,9 @@ Codex jurnal formati o‘zgarsa, ayrim holatlar ko‘rinmasligi mumkin. Bir soat
 A local pixel-art office for up to six simultaneous Codex sessions, with an Uzbek interface. Install Node.js 22 or newer, extract the [ZIP](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip), then open a terminal in the extracted folder. No npm packages or API keys are required by the viewer.
 
 - Run `node server.js --demo` for a simulated office without reading Codex files.
-- Run `node server.js` to watch your own local Codex session logs. The viewer displays numbered robots and activity times. It never sends commands to agents.
+- Run `node server.js` for an empty office. Start a task in your local Codex app or CLI. Click **+ Agent qo‘shish** (add agent), enter a display name, choose a session by its latest task start time and click **Ulash** (connect). Click **Yangilash** to refresh the list.
+- Each of the six desks remembers one session. Only the sessions you select appear in the office. Click a robot and choose **Ofisdan ajratish** to free its desk without interrupting the task.
 - Run `node server.js --watch` to open the office automatically when two sessions are active. Keep the process running. Use `--no-open` to disable browser launch.
 - Press **Ctrl+C** to stop. Set `AGENT_OFFICE_PORT` to change the local port.
 
-The server binds to loopback only. Live mode reads local session logs and streams status metadata to the browser. Prompts, agent names and session IDs are excluded. The preview above was captured in demo mode.
+The server binds to loopback only. Live mode reads local logs for discovery and activity updates. The browser receives activity metadata, chosen labels and hashed references. Prompts, original agent names and raw session IDs are excluded. Keep your local `settings.json` private. The preview above was captured in demo mode.

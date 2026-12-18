@@ -401,7 +401,7 @@ export function createWorld(canvas,lounge){
       }
     }
     agents.forEach((s,i)=>{
-      if(!s.atDesk)bot(i,s.x,s.y,t,s.walking,false,s.dir);
+      if(s.visible && !s.atDesk)bot(i,s.x,s.y,t,s.walking,false,s.dir);
     });
     const width=narrow.matches?780:1280;
     if(canvas.width!==width) {

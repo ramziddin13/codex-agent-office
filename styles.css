@@ -25,7 +25,7 @@ h1 { font-size: 23px; letter-spacing: -.7px; font-weight: 700; }
 h2 { font-size: 18px; font-weight: 650; }
 nav, time { margin-left: auto; }
 nav { gap: 7px; }
-button,select {
+button,select,input {
   font: inherit;
   color: inherit;
   background: #202539;
@@ -56,7 +56,15 @@ canvas { display: block; image-rendering: pixelated; }
 #world { width: 100%; height: auto; }
 #lounge { display: none; }
 .row { gap: 15px; margin: 17px 2px 12px; font-size: 14px; }
-#extra { color: #ffca87; }
+[hidden] { display: none !important; }
+.primary { background: var(--mint); color: #112a33; font-weight: 600; padding: 6px 12px; }
+.primary:hover { background: #b3ffea; }
+button:disabled { opacity: .55; cursor: default; }
+.person.empty { border-style: dashed; justify-content: center; min-height: 58px; color: var(--muted); }
+.empty canvas,.empty .state::before { display: none; }
+.empty .state { color: var(--mint); }
+.actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+#unlink { margin-top: 22px; color: #ffa9ad; }
 time { color: var(--muted); font-variant-numeric: tabular-nums; }
 #team { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; }
 .person {
@@ -75,10 +83,11 @@ strong { display: block; font-size: 15px; font-weight: 600; overflow: hidden; te
 .state::before { width: 5px; height: 5px; }
 dialog { width: min(420px,92vw); padding: 26px; background: #1c2136; color: inherit; border: 1px solid #454c6e; border-radius: 18px; }
 dialog::backdrop { background: #090a18b8; }
-dialog button { float: right; margin: -7px -7px 0 0; }
+dialog form[method="dialog"] button { float: right; margin: -7px -7px 0 0; }
 dialog h2 { margin-bottom: 22px; }
 label { display: block; font-size: 14px; }
-select { padding: 10px; margin-top: 8px; width: 100%; }
+select,input { padding: 10px; margin-top: 8px; width: 100%; }
+input { margin-bottom: 16px; cursor: text; }
 p { color: #c3c9df; margin-top: 16px; font-size: 15px; line-height: 1.55; }
 @media (max-width: 1000px) {
   #team { grid-template-columns: repeat(3,minmax(0,1fr)); }

@@ -1,17 +1,18 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { StringDecoder } = require('node:string_decoder');
+const { createHash } = require('node:crypto');
 
 const hour = 3600000;
 const starts = new Set(['task_started', 'turn_started']);
 const ends = new Set(['task_complete', 'turn_complete', 'turn_aborted', 'shutdown_complete', 'task_failed']);
 
 class Office {
-  constructor(home, onChange) {
+  constructor(home, onChange, seats) {
     this.dir = path.join(home, 'sessions');
     this.locks = path.join(home, 'thread-writer-locks');
     this.files = new Map();
-    this.seats = Array(6).fill(null);
+    this.seats = seats;
     this.onChange = onChange;
     this.queue = new Set();
     this.watching = false;
@@ -56,6 +57,7 @@ class Office {
         return;
       }
       s.kind = child ? 'Yordamchi agent' : p.source === 'cli' ? 'Codex CLI' : 'Codex';
+      if (p.id) s.key = createHash('sha256').update(String(p.id)).digest('hex').slice(0,24);
     }
     if (r.type !== 'event_msg') return;
     const time = Date.parse(r.timestamp) || Date.now();
@@ -103,20 +105,17 @@ class Office {
     }
     for (const f of this.queue) this.read(f);
     this.queue.clear();
-    const recent = [...this.files.values()].filter(s => s.kind && s.start && !s.skip);
-    const active = recent.filter(s => s.busy && Date.now()-s.last < hour).sort((a,b)=>a.start-b.start);
-    const shown = active.slice(0,6);
-    this.seats = this.seats.map(s => shown.includes(s) || (recent.includes(s) && !s.busy && Date.now()-s.end < 30*60000) ? s : null);
-    for (const s of shown) {
-      if (this.seats.includes(s)) continue;
-      let i = this.seats.indexOf(null);
-      if (i < 0) i = this.seats.findIndex(old => !shown.includes(old));
-      this.seats[i] = s;
-    }
+    const recent = [...this.files.values()].filter(s => s.kind && s.key && s.start && !s.skip);
+    this.sessions = new Map(recent.map(s => [s.key,{
+      key:s.key, kind:s.kind, busy:!!s.busy && Date.now()-s.last < hour,
+      start:s.start, end:s.busy ? undefined : s.end
+    }]));
     const state = {
-      connected:this.watching, extra:active.length-shown.length,
-      seats:this.seats.map(s => !s ? null : {
-        kind:s.kind, busy:s.busy, start:s.start, end:s.end
+      connected:this.watching,
+      seats:this.seats.map(slot => {
+        if (!slot) return null;
+        const activity = this.sessions.get(slot.key);
+        return {...slot,...activity,waiting:!activity || (!activity.busy && !activity.end)};
       })
     };
     const key = JSON.stringify(state);
@@ -125,6 +124,12 @@ class Office {
       this.state = state;
       this.onChange(state);
     }
+  }
+
+  available() {
+    return [...this.sessions.values()]
+      .filter(s => !this.seats.some(slot => slot?.key === s.key))
+      .sort((a,b) => Number(b.busy)-Number(a.busy) || b.start-a.start);
   }
 
   close() {this.watcher?.close(); clearInterval(this.timer);}

@@ -14,10 +14,23 @@ const prefs = path.join(__dirname, 'settings.json');
 const clients = new Set();
 const manual = !process.argv.includes('--watch');
 let threshold = 2, above = false, opened = 0, office;
+let seats = Array(6).fill(null);
 try {
-  const n = JSON.parse(fs.readFileSync(prefs,'utf8')).threshold;
+  const {threshold:n,seats:saved} = demo ? {} : JSON.parse(fs.readFileSync(prefs,'utf8'));
   if ([0,1,2].includes(n)) threshold = n;
+  if (Array.isArray(saved)) seats = seats.map((_,i) => {
+    const slot = saved[i];
+    if (!/^[a-f0-9]{24}$/.test(slot?.key) || typeof slot.name !== 'string') return null;
+    return {key:slot.key,name:slot.name.slice(0,24)};
+  });
 } catch {}
+
+function save(next, limit) {
+  fs.writeFileSync(prefs,JSON.stringify({threshold:limit,seats:next}),{mode:0o600});
+  seats = next;
+  threshold = limit;
+  office.seats = seats;
+}
 
 function show() {
   if (noOpen || Date.now()-opened < 4000) return;
@@ -55,16 +68,39 @@ const server = http.createServer((req,res) => {
   res.setHeader('X-Content-Type-Options','nosniff');
   if (req.method === 'POST' && req.headers['x-office'] === '1') {
     if (p === '/open') show();
-    else if (/^\/threshold\/[012]$/.test(p)) {
+    else if (!demo && /^\/seat\/[0-5]$/.test(p)) {
+      const i = Number(p.at(-1));
+      let body = '';
+      req.setEncoding('utf8');
+      req.on('data',chunk=>{if(body.length<=512) body+=chunk;});
+      req.on('end',()=>{
+        if (body.length>512) return fail();
+        try {
+          const {key,name,remove} = JSON.parse(body);
+          const next = seats.slice();
+          if (remove === true && seats[i]?.key === key && seats[i]) next[i] = null;
+          else if (!remove && !seats[i] && office.available().some(s=>s.key===key) &&
+              typeof name==='string' && name.trim() && name.length<=24) {
+            next[i]={key,name:name.trim()};
+          } else return fail();
+          save(next,threshold);
+          office.update();
+          res.writeHead(204);res.end();
+        } catch {fail();}
+      });
+      return;
+    } else if (!demo && /^\/threshold\/[012]$/.test(p)) {
       const n = Number(p.at(-1));
-      try { fs.writeFileSync(prefs,JSON.stringify({threshold:n})); } catch {return fail();}
-      threshold = n;
+      try { save(seats,n); } catch {return fail();}
       send(office.state);
     } else return fail();
     res.writeHead(204);res.end();return;
   }
   if (req.method !== 'GET') return fail();
-  if (p === '/events') {
+  if (!demo && p === '/available' && req.headers['x-office']==='1') {
+    res.writeHead(200,{'Content-Type':'application/json'});
+    res.end(JSON.stringify(office.available()));
+  } else if (p === '/events') {
     res.writeHead(200,{'Content-Type':'text/event-stream','Connection':'keep-alive'});
     res.write('retry: 1500\ndata: '+JSON.stringify({...office.state,threshold})+'\n\n');
     clients.add(res);
@@ -100,7 +136,7 @@ server.listen(port,host,()=>{
     step();
     setInterval(step,11000);
   } else {
-    office = new Office(process.env.CODEX_HOME || path.join(os.homedir(),'.codex'),send);
+    office = new Office(process.env.CODEX_HOME || path.join(os.homedir(),'.codex'),send,seats);
   }
   if (manual) show();
   setInterval(()=>{for (const r of clients) r.write(': keep-alive\n\n');},15000);

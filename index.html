@@ -34,7 +34,7 @@
       <div class="row">
         <h2>Jamoa</h2>
         <span id="count"></span>
-        <span id="extra"></span>
+        <button id="add" class="primary" hidden>+ Agent qo‘shish</button>
         <time id="clock"></time>
       </div>
       <div id="team"></div>
@@ -50,13 +50,26 @@
         <option value="1">Birinchi agent ish boshlaganda</option>
         <option value="0">Faqat qo‘lda</option>
       </select>
-      <p>Codex konsolida odatdagidek topshiriq bering. Har bir faol sessiya yoki yordamchi agent bitta stolga biriktiriladi. Ish tugagach, robot COWORK xonasiga qaytadi.</p>
-      <p>Olti o‘rindan ortiq faol sessiyalar alohida sanaladi. Ofis faqat shu kompyuterdagi Codex jurnallarini kuzatadi.</p>
+      <p>«Agent qo‘shish» orqali o‘zingiz tanlagan Codex sessiyasini stolga biriktiring. Ish tugagach robot COWORK xonasiga qaytadi.</p>
+      <p>Tanlov shu kompyuterda saqlanadi. Boshqa sessiyani biriktirish uchun agent kartasini bosib, uni ofisdan ajrating.</p>
     </div>
+    <form id="connect" hidden>
+      <h2 id="connect-title">Agent qo‘shish</h2>
+      <label for="nickname">Ofisdagi nomi</label>
+      <input id="nickname" required maxlength="24" autocomplete="off">
+      <label for="session">Mahalliy Codex sessiyasi</label>
+      <select id="session" required></select>
+      <p id="hint" role="status"></p>
+      <div class="actions">
+        <button type="button" id="reload">Yangilash</button>
+        <button type="submit" id="link" class="primary">Ulash</button>
+      </div>
+    </form>
     <div id="details" hidden>
       <h2 id="agent-name"></h2>
       <p id="desc"></p>
       <p id="elapsed"></p>
+      <button id="unlink">Ofisdan ajratish</button>
     </div>
   </dialog>
 </body>
