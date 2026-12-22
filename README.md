@@ -1,20 +1,24 @@
 # Agentlar ofisi
 
-Codex, Claude Code, Qwen Code va Gemini CLI vazifalarini kichik piksel ofisida kuzating. Agentlar ish boshlanganda kompyuter oldiga boradi, vazifa tugagach COWORK xonasiga qaytadi. Ular divanda uxlaydi, ba’zan qahva ichadi, o‘yin avtomatida o‘ynaydi yoki mushukni silaydi.
+Bitta stolga bitta AI modelini ulang. Agent Office’da oltitagacha modelga alohida matnli vazifa bera olasiz yoki bir modelning turli suhbatlardagi ishini kuzatasiz. Agent ish boshlaganda stoliga boradi va oxirgi vazifa tugagach COWORK xonasiga qaytadi.
+
+[Model ulash](#oz-agentingizni-ulash) · [Brauzerda ishlatish](#brauzerda-ishga-tushirish) · [English](#english-quick-start)
 
 ## Terminal orqali o‘rnatish
 
-**Eng yangi versiya [Agent Office 2.0 Beta 1](https://github.com/ramziddin13/codex-agent-office/releases/tag/v2.0.0-beta.1)** · [Windows PowerShell](#windows-powershell) · [Mac Terminal](#mac-terminal)
+**[Agent Office 2.1.0 · Windows](https://github.com/ramziddin13/codex-agent-office/releases/tag/v2.1.0-win)** · [Windows PowerShell](#windows-powershell) · [Mac Terminal](#mac-terminal)
 
 | Tizim | To‘g‘ridan to‘g‘ri yuklash |
 | --- | --- |
-| Windows 10/11 x64 | [EXE o‘rnatuvchi](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-Setup-2.0.0-beta.1.exe) |
-| Mac Apple Silicon (M seriyasi) | [ARM64 disk tasviri](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-2.0.0-beta.1-arm64.dmg) |
-| Mac Intel | [x64 disk tasviri](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-2.0.0-beta.1-x64.dmg) |
+| Windows 10/11 x64 | [2.1.0 EXE o‘rnatuvchi](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.1.0-win/AgentOffice-Setup-2.1.0.exe) |
+| Mac Apple Silicon (M seriyasi) | [2.0 Beta 1 ARM64 disk tasviri](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-2.0.0-beta.1-arm64.dmg) |
+| Mac Intel | [2.0 Beta 1 x64 disk tasviri](https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-2.0.0-beta.1-x64.dmg) |
+
+**Mac uchun 2.1.0** funksiyalaridan foydalanish uchun [brauzer versiyasini](#brauzerda-ishga-tushirish) tanlang. Yuqoridagi Mac paketlari faqat sessiyalarni kuzatadi.
 
 Avval Agent Office ochiq bo‘lsa, **Ofis → Chiqish** orqali yoping. Tizimingizga mos kod blokini to‘liq ko‘chiring va terminalga joylab **Enter** bosing. Administrator yoki `sudo` kerak emas.
 
-**Xavfsizlik.** Buyruqlar aynan 2.0 Beta 1 faylini yuklaydi va SHA-256 qiymati mos kelmasa to‘xtaydi. Windows paketi Authenticode imzosiz. Mac ilovasida mahalliy imzo bor, Apple Developer ID va notarizatsiya yo‘q. Tizim bloklasa, himoyani o‘chirmang. [Brauzer versiyasidan](https://github.com/ramziddin13/codex-agent-office#brauzerda-ishga-tushirish) foydalanishingiz mumkin.
+Buyruqlar SHA-256 qiymati mos kelmasa to‘xtaydi. Windows paketi Authenticode imzosiz. Mac ilovasida mahalliy imzo bor, Apple Developer ID va notarizatsiya yo‘q. Tizim bloklasa, himoyani o‘chirmang. [Brauzer versiyasidan](#brauzerda-ishga-tushirish) foydalanishingiz mumkin.
 
 ### Windows PowerShell
 
@@ -23,8 +27,8 @@ Avval Agent Office ochiq bo‘lsa, **Ofis → Chiqish** orqali yoping. Tizimingi
 ```powershell
 & {
   $ErrorActionPreference = 'Stop'
-  $url = 'https://github.com/ramziddin13/codex-agent-office/releases/download/v2.0.0-beta.1/AgentOffice-Setup-2.0.0-beta.1.exe'
-  $sha = 'cd2a3247514e6b2c300c74253f8736bcc3c184b5b56660554b7cba3b13747e6d'
+  $url = 'https://github.com/ramziddin13/codex-agent-office/releases/download/v2.1.0-win/AgentOffice-Setup-2.1.0.exe'
+  $sha = '222bdd03538f67593ea170ae86818c53558828a083cea8cc01f18d38fd9e450a'
   $exe = Join-Path $env:TEMP ("AgentOffice-" + [guid]::NewGuid() + ".exe")
   curl.exe -fL --proto '=https' --proto-redir '=https' -o $exe $url
   if ($LASTEXITCODE -ne 0) { throw 'Yuklab olishda xato' }
@@ -70,15 +74,15 @@ Avval Agent Office ochiq bo‘lsa, **Ofis → Chiqish** orqali yoping. Tizimingi
 )
 ```
 
-**Birinchi ishga tushirish.** Oltita bo‘sh stol ochiladi. Sinash uchun **Ofis → Demo rejimini ochish** ni tanlang. Codex’da vazifa boshlagan bo‘lsangiz, **+ Agent qo‘shish** orqali sessiyani ulang. Claude Code, Qwen Code yoki Gemini CLI uchun avval **AI ulash** menyusini oching. Bu uchta ulanish uchun Node.js 22+ kerak.
+**Birinchi ishga tushirish.** Agent kartasini ochish uchun **+ Agent qo‘shish** tugmasini bosing. Sinab ko‘rish uchun **Ofis → Demo rejimini ochish** ni tanlang. Oldingi versiyadagi alohida chat o‘rniga modelni ulash uchun avval kartadagi **Ofisdan ajratish** ni bosing.
 
 [Manba kodini ZIP shaklida yuklash](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip) · [English quick start](#english-quick-start)
 
 ![Demo rejimida uchta agent ish joyida, uchtasi dam olish xonasida](assets/preview.png)
 
-## Agent Office 2.0 beta · Windows va macOS
+## Windows va macOS
 
-[Sinov versiyasi](https://github.com/ramziddin13/codex-agent-office/releases/tag/v2.0.0-beta.1) uchun Windows x64 (.exe), Apple Silicon (arm64.dmg) yoki Intel Mac (x64.dmg) faylini tanlang. macOS menyusida Ctrl o‘rniga Command ishlatiladi. Windows paketi joriy foydalanuvchi uchun mo‘ljallangan.
+macOS menyusida Ctrl o‘rniga Command ishlatiladi. Windows paketi joriy foydalanuvchi uchun mo‘ljallangan.
 
 **Imzo va tekshiruv.** Windows paketi Authenticode bilan imzolanmagan. Mac ilovasida mahalliy ad hoc imzo bor, Apple Developer ID va notarizatsiya yo‘q. Tizim bloklasa, himoyani o‘chirmang. Quyidagi brauzer versiyasidan foydalaning. GitHub CLI bilan yuklangan faylning kelib chiqishini tekshirish mumkin. FAYL o‘rniga haqiqiy yo‘lni yozing.
 
@@ -88,12 +92,13 @@ Avval Agent Office ochiq bo‘lsa, **Ofis → Chiqish** orqali yoping. Tizimingi
 
 1. Kerakli CLI dasturini sozlab, bir marta oching. Ixtiyoriy ulanish uchun Node.js 22+ kerak. Codex ulanishiga bu qadam kerak emas.
 2. Jonli rejimda **AI ulash → dastur nomi → Ulash** tugmasini bosing. Tasdiqlaganingizdan so‘ng ishonchli Node.js faylini tanlang. Windows uchun node.exe, macOS uchun node kerak. Ilovani doimiy joyiga ko‘chirib bo‘lgach ulang.
-3. CLI’ni qayta oching, hook ruxsatlarini tekshiring va vazifa bering. **+ Agent qo‘shish → AI manbasi → Mahalliy sessiya → Ulash** orqali stol tanlang.
+3. CLI’ni qayta oching, hook ruxsatlarini tekshiring va vazifa bering. **+ Agent qo‘shish → Kuzatish → Yangilash** orqali modelni tanlang. CLI hodisasida model nomi bo‘lmasa, quyidagi qo‘lda hodisa uzatish usulini ishlating.
+
 4. Ulanishni bekor qilish uchun **AI ulash → dastur nomi → Ajratish** tugmasini bosing. Ilovani o‘chirishdan avval ham shu amalni bajaring. Stolni bo‘shatishning o‘zi hooklarni o‘chirmaydi.
 
 Terminalda loyiha papkasidan `node hooks.cjs enable claude` buyrug‘i ham ishlaydi. Boshqa nomlar `qwen` va `gemini`. Uzish uchun enable o‘rniga disable yozing. Bu usulda loyiha papkasini ko‘chirmang.
 
-Ulanish foydalanuvchining .claude, .qwen yoki .gemini papkasidagi settings.json fayliga buyruq qo‘shadi. Mavjud sozlamalardan yonida .bak nusxasi qoladi. U maxfiy bo‘lishi mumkin. Faqat oddiy JSON qo‘llanadi. Hook faolligida barcha tegishli sessiyalar hodisalari mahalliy qayta ishlanadi. Hook kirishidagi suhbat matni diskka yozilmaydi. ~/.agent-office/events ichida manba, sessiya xeshi va vaqtlar qoladi. Ikki soatdan eski yozuvlar ko‘rsatilmaydi. Uzilgandan keyin saqlangan metama’lumotlarni qo‘lda o‘chirishingiz mumkin.
+Ulanish foydalanuvchining .claude, .qwen yoki .gemini papkasidagi settings.json fayliga buyruq qo‘shadi. Mavjud sozlamalardan yonida .bak nusxasi qoladi. U maxfiy bo‘lishi mumkin. Faqat oddiy JSON qo‘llanadi. Hook faolligida barcha tegishli sessiyalar hodisalari mahalliy qayta ishlanadi. Hook kirishidagi suhbat matni diskka yozilmaydi. ~/.agent-office/events ichida manba, model nomi, sessiya xeshi va vaqtlar qoladi. Ikki soatdan eski yozuvlar ko‘rsatilmaydi. Uzilgandan keyin saqlangan metama’lumotlarni qo‘lda o‘chirishingiz mumkin.
 
 Dasturchilar uchun `npm test` sinovlarni ishga tushiradi. macOS da `npm run dist:mac` ikkala arxitektura uchun paket yig‘adi.
 
@@ -120,7 +125,7 @@ Windows uchun koddan yig‘ish uchun Node.js 22.12+ bilan `npm ci`, keyin `npm r
 | Rejim | Windows | Terminal orqali |
 | --- | --- | --- |
 | Codex’siz sinab ko‘rish | `demo.cmd` | `node server.js --demo` |
-| O‘z Codex sessiyalaringizni kuzatish | `start.cmd` | `node server.js` |
+| Model ulash yoki kuzatish | `start.cmd` | `node server.js` |
 
 Demo rejimida har 11 soniyada ishlayotgan agentlar tarkibi o‘zgaradi. Demo Codex fayllarini o‘qimaydi.
 
@@ -132,12 +137,28 @@ Oyna ochilmasa, brauzerda [demo](http://127.0.0.1:47861/) yoki [jonli ofis](http
 
 Jonli ofis birinchi marta **oltita bo‘sh stol** bilan ochiladi. Agentlar avtomatik qo‘shilmaydi.
 
-1. Shu kompyuterda Codex’ni oching va vazifa bering.
-2. Ofisda **+ Agent qo‘shish** tugmasini yoki bo‘sh stolni bosing.
-3. Agentga nom bering. Mahalliy sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Ro‘yxat bo‘sh bo‘lsa, **Yangilash** tugmasini bosing.
-4. **Ulash** tugmasini bosing. Endi aynan shu suhbatdagi vazifalar agentni harakatga keltiradi.
+### Ofisdan vazifa yuborish
 
-Har bir stolga bittadan sessiya ulanadi. Agent kartasidagi **Ofisdan ajratish** tugmasi stolni bo‘shatadi. Codex’dagi vazifa davom etadi. Yangi suhbat uchun boshqa bo‘sh stolni tanlang yoki eskisini ajrating.
+1. **+ Agent qo‘shish → Modelga ulash** oynasida agentga nom bering.
+2. OpenAI, Claude, Gemini, OpenRouter, DeepSeek, Groq, Qwen, Ollama yoki LM Studio’ni tanlang. Boshqa xizmat uchun **Boshqa API** orqali OpenAI formatiga mos asosiy manzilni yozing. Masalan, LM Studio uchun `http://127.0.0.1:1234/v1`. Model serverini avval ishga tushiring.
+3. Xizmat talab qilsa, o‘zingizning API kalitingizni kiriting. **Modellarni olish** tugmasini bosing yoki model identifikatorini aniq yozing. Ro‘yxatdagi matnli modelni tanlab **Ulash** ni bosing.
+4. Agent kartasini oching. Manzilni tekshirib, vazifani yozing va **Yuborish** ni bosing. Javob shu oynada chiqadi. Har bir vazifa mustaqil. Modelning javobi buyruq sifatida bajarilmaydi.
+
+Ofis model ro‘yxati uchun `GET /models`, matn yuborish uchun `POST /chat/completions` chaqiradi. Ro‘yxat majburiy emas. Faqat boshqa protokolni qabul qiladigan, rasm, audio yoki embedding modellariga alohida adapter talab qilinadi. [Ollama](https://docs.ollama.com/api/openai-compatibility), [Gemini](https://ai.google.dev/gemini-api/docs/openai), [Claude](https://platform.claude.com/docs/en/api/openai-sdk) va [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) moslik hujjatlarini ko‘ring.
+
+### Konsoldagi modelni kuzatish
+
+**+ Agent qo‘shish → Kuzatish** orqali jurnalda aniqlangan modelni tanlang yoki nomini yozing. Shu kompyuterda aynan bir xil nom bilan qayd etilgan barcha vazifalar bitta stolda ko‘rsatiladi. Yangi suhbat uchun qayta ulash shart emas. Bu rejim yangi API so‘rovini yubormaydi.
+
+Codex mahalliy jurnalidan modelni avtomatik aniqlaydi. Boshqa CLI’larda model nomi hook orqali kelishi kerak. O‘zingiz yozgan skript, mahalliy AI yoki model nomini bermaydigan CLI uchun quyidagi buyruqlarni loyiha papkasida ish boshlanishi va tugashida chaqiring. Har bir parallel ishga alohida belgi bering. Ish xato bilan tugasa ham `stop` buyrug‘ini chaqiring.
+
+~~~sh
+node hooks.cjs start my-model job-1
+# Bu yerda o‘zingizning AI vazifangiz bajariladi.
+node hooks.cjs stop my-model job-1
+~~~
+
+Agent kartasidagi **Ofisdan ajratish** tanlovni o‘chiradi. Konsoldagi ishga ta’sir qilmaydi.
 
 ## Boshqaruv
 
@@ -148,22 +169,16 @@ Har bir stolga bittadan sessiya ulanadi. Agent kartasidagi **Ofisdan ajratish** 
 
 ## Maxfiylik
 
-Jonli rejim shu kompyuterdagi `CODEX_HOME/sessions` papkasini kuzatadi. `CODEX_HOME` belgilanmagan bo‘lsa, foydalanuvchining `~/.codex/sessions` papkasi ishlatiladi. Ofis vazifa bermaydi va agentlarni ishga tushirmaydi.
+**Kuzatish.** Ilova `CODEX_HOME/sessions` yoki `~/.codex/sessions` papkasini va ixtiyoriy CLI hodisalarini o‘qiydi. Ofis konsoldagi suhbat matnini provayderga yubormaydi. CLI hodisa fayllarida vaqt, model va sessiya xeshi saqlanadi. Bir soat yangilanmagan faollik eskirgan deb hisoblanadi.
 
-Server faqat `127.0.0.1` manzilida ishlaydi. U mahalliy jurnallardan sessiyalarni topadi. Brauzerga holat, vaqt, manba turi, siz tanlagan nom va sessiyaning qisqartirilgan xeshi uzatiladi. Asl sessiya identifikatori, Codex’dagi agent nomi va suhbat matni brauzerga yuborilmaydi.
+**Modelga ulash.** Ishonchli API manzilini tanlang. Tashqi manzil uchun HTTPS, shu kompyuterda ishlayotgan server uchun HTTP ham mumkin. Kalit model ro‘yxati va vazifa so‘ralganda ko‘rsatilgan xizmatga yuboriladi. Matn faqat vazifa yuborganingizda uzatiladi. Provayder to‘lov olishi va so‘rovni o‘z qoidalariga ko‘ra saqlashi mumkin. Kutishni to‘xtatish provayderdagi hisoblashni bekor qilishiga kafolat yo‘q.
 
-Stolga biriktirilgan nomlar, xeshlar va oyna sozlamalari mahalliy `settings.json` faylida saqlanadi. Bu faylni boshqalarga bermang. Git uni e’tiborsiz qoldiradi.
-
-Codex jurnal formati o‘zgarsa, ayrim holatlar ko‘rinmasligi mumkin. Bir soat yangi hodisa kelmagan sessiya faol ro‘yxatdan chiqadi.
+**Mahalliy saqlash.** Server faqat `127.0.0.1` da ishlaydi. Agent Office kalit, topshiriq va javoblarni sozlamalarga yozmaydi. Ular oyna xotirasida turadi va ilova qayta ochilganda kalitni qayta kiritasiz. `settings.json` ichida agent nomi, model, API manzili, xesh va oyna sozlamalari saqlanadi. Uni ulashmang va API manziliga kalit qo‘shmang.
 
 ## English quick start
 
-A local pixel-art office for up to six sessions across Codex, Claude Code, Qwen Code and Gemini CLI, with an Uzbek interface. Install Node.js 22 or newer, extract the [ZIP](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip), then open a terminal in the extracted folder. No npm packages or API keys are required by the viewer.
+Agent Office 2.1.0 links up to six desks to text models. Download the Windows app above or run `node server.js` with Node.js 22+ from the extracted [source ZIP](https://github.com/ramziddin13/codex-agent-office/archive/refs/heads/main.zip). On macOS, use the source ZIP for 2.1.0 features. No npm install is needed for browser mode. Try `node server.js --demo` for a simulation.
 
-- Run `node server.js --demo` for a simulated office without reading Codex files.
-- Run `node server.js` for an empty office. Start a task in your local Codex app or CLI. Click **+ Agent qo‘shish** (add agent), enter a display name, choose a session by its latest task start time and click **Ulash** (connect). Click **Yangilash** to refresh the list.
-- Each of the six desks remembers one session. Only the sessions you select appear in the office. Click a character and choose **Ofisdan ajratish** to free its desk without interrupting the task.
-- Run `node server.js --watch` to open the office automatically when two sessions are active. Keep the process running. Use `--no-open` to disable browser launch.
-- Press **Ctrl+C** to stop. Set `AGENT_OFFICE_PORT` to change the local port.
-
-The server binds to loopback only. Live mode reads local logs for discovery and activity updates. The browser receives activity metadata, chosen labels and hashed references. Prompts, original agent names and raw session IDs are excluded. Keep your local `settings.json` private. The preview above was captured in demo mode.
+- **+ Agent qo‘shish → Modelga ulash** connects a model. Pick a provider or enter a trusted OpenAI-compatible base URL. Enter an API key if needed. Choose **Modellarni olish** to list models or type the exact model ID. Select **Ulash**, open the desk and press **Yuborish** to send an independent text task. Requests can incur provider charges.
+- **Kuzatish** monitors activity across conversations by exact model ID. Codex logs are detected locally. Other CLIs must supply the model ID through hooks. Custom scripts can emit `node hooks.cjs start MODEL JOB` and `node hooks.cjs stop MODEL JOB`.
+- Keys and task text are kept out of settings. Keys are sent to the selected provider for model listing and execution. Keep local settings private. Stop the browser server with Ctrl+C.
