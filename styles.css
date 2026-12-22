@@ -25,7 +25,7 @@ h1 { font-size: 23px; letter-spacing: -.7px; font-weight: 700; }
 h2 { font-size: 18px; font-weight: 650; }
 nav, time { margin-left: auto; }
 nav { gap: 7px; }
-button,select,input {
+button,select,input,textarea {
   font: inherit;
   color: inherit;
   background: #202539;
@@ -64,6 +64,22 @@ button:disabled { opacity: .55; cursor: default; }
 .empty canvas,.empty .state::before { display: none; }
 .empty .state { color: var(--mint); }
 .actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 18px; }
+.modes button[aria-pressed="true"] { background: #24464b; border-color: #58b5a6; color: var(--mint); }
+#service { margin-bottom: 14px; }
+#destination { margin: 4px 0 15px; color: var(--mint); font-size: 13px; overflow-wrap: anywhere; }
+#details h2 { margin-bottom: 10px; }
+#details p { margin-top: 5px; }
+#details { min-width: 0; }
+#task { padding-top: 8px; }
+#hint,small { font-size: 13px; color: #bdc9e0; line-height: 1.5; }
+textarea { resize: vertical; width: 100%; padding: 10px; cursor: text; margin: 7px 0; }
+#answer { display: block; max-height: 34vh; overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.5; margin-top: 15px; }
+dialog { width: min(480px,95vw); max-height: 94dvh; }
+#base:read-only { color: var(--muted); font-size: 14px; }
+#unlink { font-size: 14px; }
+#custom { margin-bottom: 0; }
+#desc, #agent-name { overflow-wrap: anywhere; }
 #unlink { margin-top: 22px; color: #ffa9ad; }
 time { color: var(--muted); font-variant-numeric: tabular-nums; }
 #team { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 9px; }

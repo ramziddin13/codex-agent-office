@@ -1,7 +1,7 @@
 {
   "name": "codex-agent-office",
   "productName": "Agent Office",
-  "version": "2.0.0-beta.1",
+  "version": "2.1.0",
   "private": true,
   "description": "Multi-AI Agent Office for Windows and macOS",
   "author": "ramziddin13",
@@ -19,6 +19,7 @@
       "desktop.js",
       "server.js",
       "sessions.js",
+      "models.cjs",
       "index.html",
       "app.js",
       "art.js",

@@ -4,6 +4,7 @@ const path = require('node:path');
 const os = require('node:os');
 const {spawn} = require('node:child_process');
 const Office = require('./sessions');
+const models = require('./models.cjs');
 function startOffice(desktop) {
   const host = '127.0.0.1';
   const demo = process.argv.includes('--demo');
@@ -22,7 +23,15 @@ function startOffice(desktop) {
     if (Array.isArray(saved)) seats = seats.map((_,i) => {
       const slot = saved[i];
       if (!/^[a-f0-9]{24}$/.test(slot?.key) || typeof slot.name !== 'string') return null;
-      return {key:slot.key,name:slot.name.slice(0,24)};
+      if(slot.service) {
+        try {
+          const verified=models.binding(slot);
+          return verified.key===slot.key?{...verified,name:slot.name.slice(0,24)}:null;
+        } catch {return null;}
+      }
+      const model = Office.modelName(slot.model);
+      if (slot.model && (!model || Office.modelKey(model)!==slot.key)) return null;
+      return {key:slot.key,name:slot.name.slice(0,24),...(model ? {model} : {})};
     });
   } catch {}
 
@@ -70,25 +79,41 @@ function startOffice(desktop) {
     res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'");
     res.setHeader('X-Content-Type-Options','nosniff');
     if (req.method === 'POST' && req.headers['x-office'] === '1') {
+      if(!demo && (p==='/catalog' || /^\/run\/[0-5]$/.test(p)))return models.handle(req,res,office,p);
       if (p === '/open') show();
       else if (!demo && /^\/seat\/[0-5]$/.test(p)) {
         const i = Number(p.at(-1));
         let body = '';
         req.setEncoding('utf8');
-        req.on('data',chunk=>{if(body.length<=512) body+=chunk;});
+        req.on('data',chunk=>{if(body.length<=1024) body+=chunk;});
         req.on('end',()=>{
-          if (body.length>512) return fail();
+          if (body.length>1024) return fail();
           try {
-            const {key,name,remove} = JSON.parse(body);
+            const {key,name,remove,model,service,base} = JSON.parse(body);
             const next = seats.slice();
-            if (remove === true && seats[i]?.key === key && seats[i]) next[i] = null;
-            else if (!remove && !seats[i] && office.available().some(s=>s.key===key) &&
-                typeof name==='string' && name.trim() && name.length<=24) {
-              next[i]={key,name:name.trim()};
+            if (remove === true && seats[i]?.key === key && seats[i] && !office.jobs.get(key)?.busy) next[i] = null;
+            else if (!remove && !seats[i] && typeof name==='string' && name.trim() && name.length<=24) {
+              if(service!==undefined){
+                const api=models.binding({service,base,model});
+                if(seats.some(slot=>slot?.key===api.key))return fail();
+                next[i]={...api,name:name.trim()};
+              } else if (model!==undefined) {
+                if (!Office.modelName(model)) return fail();
+                const id=Office.modelKey(model);
+                if (seats.some(slot=>slot?.key===id)) return fail();
+                next[i]={key:id,name:name.trim(),model};
+              } else {
+                if (!office.available().some(s=>s.key===key)) return fail();
+                next[i]={key,name:name.trim()};
+              }
             } else return fail();
             save(next,threshold);
+            if(remove)office.jobs.delete(key);
             office.update();
-            res.writeHead(204);res.end();
+            if (!remove && service) {
+              res.writeHead(200,{'Content-Type':'application/json'});
+              res.end(JSON.stringify({key:next[i].key}));
+            } else {res.writeHead(204);res.end();}
           } catch {fail();}
         });
         return;
@@ -100,9 +125,12 @@ function startOffice(desktop) {
       res.writeHead(204);res.end();return;
     }
     if (req.method !== 'GET') return fail();
-    if (!demo && p === '/available' && req.headers['x-office']==='1') {
+    if (!demo && p==='/services' && req.headers['x-office']==='1') {
       res.writeHead(200,{'Content-Type':'application/json'});
-      res.end(JSON.stringify(office.available()));
+      res.end(JSON.stringify(models.services));
+    } else if (!demo && (p === '/available' || p === '/models') && req.headers['x-office']==='1') {
+      res.writeHead(200,{'Content-Type':'application/json'});
+      res.end(JSON.stringify(p==='/models' ? office.availableModels() : office.available()));
     } else if (p === '/events') {
       res.writeHead(200,{'Content-Type':'text/event-stream','Connection':'keep-alive'});
       res.write('retry: 1500\ndata: '+JSON.stringify({...office.state,threshold})+'\n\n');

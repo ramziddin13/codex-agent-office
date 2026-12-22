@@ -50,24 +50,28 @@
         <option value="1">Birinchi agent ish boshlaganda</option>
         <option value="0">Faqat qo‘lda</option>
       </select>
-      <p>«Agent qo‘shish» orqali o‘zingiz tanlagan AI sessiyasini stolga biriktiring. Ish tugagach, agent COWORK xonasida uxlaydi. Ba’zan qahva ichadi, o‘yin o‘ynaydi yoki mushukni silaydi.</p>
-      <p>Tanlov shu kompyuterda saqlanadi. Boshqa sessiyani biriktirish uchun agent kartasini bosib, uni ofisdan ajrating.</p>
+      <p>Ofisdan vazifa yuborish uchun «Modelga ulash», konsoldagi ishlarni kuzatish uchun «Kuzatish» bo‘limini oching.</p>
+      <p>Stolni bo‘shatish uchun agent kartasini ochib, «Ofisdan ajratish»ni bosing.</p>
     </div>
-    <form id="connect" hidden>
+    <form id="connect" hidden autocomplete="off">
       <h2 id="connect-title">Agent qo‘shish</h2>
+      <div class="modes" role="group" aria-label="Ulash usuli">
+        <button type="button" id="direct" aria-pressed="true">Modelga ulash</button>
+        <button type="button" id="monitor" aria-pressed="false">Kuzatish</button>
+      </div>
       <label for="nickname">Ofisdagi nomi</label>
       <input id="nickname" required maxlength="24" autocomplete="off">
-      <label for="provider">AI manbasi</label>
-      <select id="provider">
-        <option value="">Barcha manbalar</option>
-        <option>Codex</option>
-        <option>Claude Code</option>
-        <option>Qwen Code</option>
-        <option>Gemini CLI</option>
-      </select>
-      <p>Codex avtomatik aniqlanadi. Boshqa manbalarni ilovadagi «AI ulash» menyusidan yoqing yoki terminalda hooks.cjs orqali ulang.</p>
-      <label for="session">Mahalliy sessiya</label>
-      <select id="session" required></select>
+      <div id="api-fields">
+        <label for="service">AI xizmati</label>
+        <select id="service"></select>
+        <label for="base" id="base-label">API manzili</label>
+        <input type="url" id="base" placeholder="https://example.com/v1" maxlength="300">
+        <label for="token">API kaliti · faqat shu oynada saqlanadi</label>
+        <input type="password" id="token" autocomplete="new-password" placeholder="Mahalliy server uchun ixtiyoriy" maxlength="4096">
+      </div>
+      <label for="model">Model</label>
+      <select id="model" required></select>
+      <input id="custom" aria-label="Model identifikatori" maxlength="160" autocomplete="off" placeholder="Model identifikatorini yozing">
       <p id="hint" role="status"></p>
       <div class="actions">
         <button type="button" id="reload">Yangilash</button>
@@ -78,6 +82,19 @@
       <h2 id="agent-name"></h2>
       <p id="desc"></p>
       <p id="elapsed"></p>
+      <form id="task" autocomplete="off" hidden>
+        <p id="destination"></p>
+        <label for="task-key">API kaliti · shu oyna yopilguncha</label>
+        <input id="task-key" type="password" autocomplete="new-password" maxlength="4096" placeholder="Mahalliy server uchun ixtiyoriy">
+        <label for="prompt">Vazifa</label>
+        <textarea id="prompt" rows="4" required maxlength="16000" placeholder="Modelga topshiriq yozing…"></textarea>
+        <small>Har bir vazifa alohida yuboriladi. Pulli API xarajat qilishi mumkin.</small>
+        <div class="actions">
+          <button id="cancel" type="button" hidden>To‘xtatish</button>
+          <button id="send" class="primary" type="submit">Yuborish</button>
+        </div>
+        <output id="answer" aria-live="polite"></output>
+      </form>
       <button id="unlink">Ofisdan ajratish</button>
     </div>
   </dialog>

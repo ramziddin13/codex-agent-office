@@ -7,7 +7,8 @@ const hour = 3600000;
 const starts = new Set(['task_started', 'turn_started']);
 const ends = new Set(['task_complete', 'turn_complete', 'turn_aborted', 'shutdown_complete', 'task_failed']);
 
-const {readEvents} = require('./hooks.cjs');
+const {readEvents,modelName} = require('./hooks.cjs');
+const modelKey = model => createHash('sha256').update('codex-model\0'+model).digest('hex').slice(0,24);
 
 class Office {
   constructor(home, onChange, seats, eventHome = require('node:os').homedir()) {
@@ -15,6 +16,8 @@ class Office {
     this.dir = path.join(home, 'sessions');
     this.locks = path.join(home, 'thread-writer-locks');
     this.files = new Map();
+    this.models = new Set();
+    this.jobs = new Map();
     this.seats = seats;
     this.onChange = onChange;
     this.queue = new Set();
@@ -48,7 +51,7 @@ class Office {
   consume(s, line) {
     if (!line || s.skip) return;
     const head = line.slice(0,130);
-    if (!head.includes('"session_meta"') && !head.includes('"event_msg"')) return;
+    if (!head.includes('"session_meta"') && !head.includes('"event_msg"') && !head.includes('"turn_context"')) return;
     let r;
     try { r = JSON.parse(line); } catch { return; }
     const p = r.payload;
@@ -62,6 +65,13 @@ class Office {
       s.kind = child ? 'Yordamchi agent' : p.source === 'cli' ? 'Codex CLI' : 'Codex';
       if (p.id) s.key = createHash('sha256').update(String(p.id)).digest('hex').slice(0,24);
     }
+    if (r.type === 'turn_context') {
+      const model = modelName(p.model);
+      if (model && s.key && (!s.turn || !p.turn_id || p.turn_id===s.turn)) {
+        s.model = model;
+        this.models.add(model);
+      }
+    }
     if (r.type !== 'event_msg') return;
     const time = Date.parse(r.timestamp) || Date.now();
     s.last = time;
@@ -69,6 +79,8 @@ class Office {
       s.busy = true;
       s.start = time;
       s.turn = p.turn_id;
+      s.model = modelName(p.model);
+      if (s.model) this.models.add(s.model);
     } else if (ends.has(p.type) && (!s.turn || !p.turn_id || p.turn_id === s.turn)) {
       s.busy = false;
       s.end = time;
@@ -110,16 +122,20 @@ class Office {
     this.queue.clear();
     const recent = [...this.files.values()].filter(s => s.kind && s.key && s.start && !s.skip);
     this.sessions = new Map(recent.map(s => [s.key,{
-      key:s.key, kind:s.kind, busy:!!s.busy && Date.now()-s.last < hour,
+      key:s.key, kind:s.kind, model:s.model, busy:!!s.busy && Date.now()-s.last < hour,
       start:s.start, end:s.busy ? undefined : s.end
     }]));
     const external = readEvents(this.eventHome);
-    for (const s of external) this.sessions.set(s.key,s);
+    for (const s of external) {
+      this.sessions.set(s.key,s);
+      if(s.model)this.models.add(s.model);
+    }
     const state = {
-      connected:this.watching || external.length>0,
+      connected:this.watching || external.length>0 || this.seats.some(slot=>slot?.service),
       seats:this.seats.map(slot => {
         if (!slot) return null;
-        const activity = this.sessions.get(slot.key);
+        if (slot.service) return {...slot,kind:slot.service,busy:false,...this.jobs.get(slot.key)};
+        const activity = slot.model ? this.modelActivity(slot.model) : this.sessions.get(slot.key);
         return {...slot,...activity,waiting:!activity || (!activity.busy && !activity.end)};
       })
     };
@@ -131,6 +147,23 @@ class Office {
     }
   }
 
+  modelActivity(model) {
+    const matching = [...this.sessions.values()].filter(s=>s.model===model);
+    const active = matching.filter(s=>s.busy);
+    const latest = matching.filter(s=>s.end).sort((a,b)=>b.end-a.end)[0];
+    return {
+      key:modelKey(model), kind:'Model', model, active:active.length, busy:active.length>0,
+      start:active.length ? Math.min(...active.map(s=>s.start)) : latest?.start,
+      end:active.length ? undefined : latest?.end
+    };
+  }
+
+  availableModels() {
+    return [...this.models].map(model=>this.modelActivity(model))
+      .filter(m=>!this.seats.some(slot=>slot?.key===m.key))
+      .sort((a,b)=>b.active-a.active || a.model.localeCompare(b.model));
+  }
+
   available() {
     return [...this.sessions.values()]
       .filter(s => !this.seats.some(slot => slot?.key === s.key))
@@ -140,3 +173,5 @@ class Office {
   close() {this.watcher?.close(); clearInterval(this.timer);}
 }
 module.exports = Office;
+module.exports.modelKey = modelKey;
+module.exports.modelName = modelName;

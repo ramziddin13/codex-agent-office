@@ -163,7 +163,7 @@ function move(s,dt){
 }
 
 function updateLabel(s){
-  const label=!s.visible?'+ Agent qo‘shish':!online?'Ulanmoqda':s.session?.busy?'Ishlayapti':s.session?.waiting?'Kutilmoqda':activities[s.activity];
+  const label=!s.visible?'+ Agent qo‘shish':!online?'Ulanmoqda':s.session?.active>1?s.session.active+' ta faol ish':s.session?.busy?'Ishlayapti':s.session?.service?'Vazifa berish':s.session?.waiting?'Kutilmoqda':activities[s.activity];
   if(s.label!==label){
     s.button.querySelector('.state').textContent=label;
     s.label=label;
@@ -243,8 +243,15 @@ function refresh(){
   $('desc').textContent=!online?'Faol manba topilmadi.':s?.waiting?'Sessiya faollashishi kutilmoqda.':s?
     s.kind+' · '+(s.busy?'Ishlayapti':activities[agents[selected].activity]):
     'Bu o‘rin bo‘sh. Yangi vazifa boshlanganda agent ish stoliga boradi.';
+  if(s?.model && s.active!==undefined){
+    $('desc').textContent=s.model+' · '+(!online?'Manba topilmadi':s.active?s.active+' ta faol chat':'Faol chat yo‘q');
+  }
+  if(s?.service){
+    $('desc').textContent=s.service+' · '+s.model;
+    taskStatus(s);
+  }else $('unlink').disabled=false;
   const seconds=s?Math.max(0,Math.floor(((s.busy?Date.now():s.end)-s.start)/1000)):0;
-  $('elapsed').textContent=s && online && !s.waiting?(s.busy?'Ish vaqti':'Oxirgi ish davomiyligi')+' · '+Math.floor(seconds/60)+' daq '+seconds%60+' soniya':'';
+  $('elapsed').textContent=s?.start && online && !s.waiting?(s.active>1?'Eng uzoq faol vazifa':s.busy?'Ish vaqti':'Oxirgi ish davomiyligi')+' · '+Math.floor(seconds/60)+' daq '+seconds%60+' soniya':'';
 }
 function showPanel(i){
   adding=i>=0 && !demo && !agents[i].session ? i : -1;
@@ -254,8 +261,11 @@ function showPanel(i){
   if(adding>=0){
     $('connect-title').textContent='Agent qo‘shish · '+(i+1)+'-stol';
     $('nickname').value=names[i];
-    loadSessions();
+    $('custom').value='';
+    $('token').value='';
+    setMode(true);
   }
+  if(selected>=0)openTask(agents[selected].session);
   refresh();$('panel').showModal();
   if(adding>=0)$('nickname').select();
 }
@@ -263,55 +273,177 @@ $('add').onclick=()=>{
   const next=agents.findIndex(s=>!s.session);
   if(next>=0)showPanel(next);
 };
-async function loadSessions(){
-  const list=$('session');
-  $('link').disabled=true;
+const tasks=new Map();
+const headers={'X-Office':'1','Content-Type':'application/json'};
+let direct=true,services={},sequence=0;
+async function api(route,data,signal){
+  const response=await fetch(route,{headers,signal,method:data?'POST':'GET',body:data?JSON.stringify(data):undefined});
+  if(response.status===204)return;
+  const value=await response.json().catch(()=>null);
+  if(!response.ok)throw Error(value?.error || 'Tanlov saqlanmadi. Model boshqa stolga ulangan bo‘lishi mumkin.');
+  return value;
+}
+function connection(){
+  return {service:$('service').value,base:$('base').value.trim()};
+}
+function validBase(){
+  try {
+    const url=new URL($('base').value.trim());
+    return !url.username && !url.password && !url.search && !url.hash &&
+      (url.protocol==='https:' || (url.protocol==='http:' && ['localhost','127.0.0.1','[::1]'].includes(url.hostname)));
+  } catch {return false;}
+}
+function selectedModel(){
+  return $('model').value==='*'?$('custom').value.trim():$('model').value;
+}
+function validate(){
+  const manual=$('model').value==='*';
+  $('custom').hidden=$('custom').disabled=!manual;
+  $('custom').required=manual;
+  $('link').disabled=!$('nickname').value.trim() || !/^[a-zA-Z0-9_][a-zA-Z0-9._:/+@[\]-]{0,159}$/.test(selectedModel()) ||
+    (direct && !validBase());
+}
+function choices(items){
+  const list=$('model');
+  list.replaceChildren(...items.map(s=>new Option(s.label,s.model)));
+  list.add(new Option('Model nomini qo‘lda kiritish','*'));
+  list.value=items[0]?.model || '*';
+  validate();
+}
+async function loadModels(){
+  const id=++sequence;
   $('reload').disabled=true;
-  list.replaceChildren();
-  $('hint').textContent='Sessiyalar qidirilmoqda…';
-  try {
-    const response=await fetch('/available',{headers:{'X-Office':'1'}});
-    if(!response.ok)throw Error();
-    const choices=await response.json();
-    const filter=$('provider').value;
-    for(const s of choices){
-      if(filter && (filter==='Codex' ? ['Claude Code','Gemini CLI','Qwen Code'].includes(s.kind) : s.kind!==filter))continue;
-      const time=new Date(s.start).toLocaleTimeString('en-GB');
-      const label=s.kind+' · '+time+' · '+(s.busy?'Faol':'Tugagan')+' · '+s.key.slice(0,4);
-      list.add(new Option(label,s.key));
+  $('hint').textContent='Modellar qidirilmoqda…';
+  try{
+    const result=direct?await api('/catalog',{...connection(),token:$('token').value.trim()}):await api('/models');
+    if(id!==sequence)return;
+    const list=direct?result.models.map(model=>({model,label:model})):
+      result.map(s=>({model:s.model,label:s.model+(s.active?' · '+s.active+' ta faol vazifa':'')}));
+    choices(list);
+    $('hint').textContent=direct?'Ro‘yxatdan matn bilan ishlaydigan modelni tanlang.':
+      'Bir xil modeldagi barcha vazifalar, shu jumladan yangi suhbatlar ham kuzatiladi. CLI model nomini yuborishi kerak.';
+  }catch(e){
+    if(id===sequence)$('hint').textContent=e.message+' Model nomini qo‘lda ham kiritishingiz mumkin.';
+  }finally{if(id===sequence)$('reload').disabled=false;}
+}
+function changeService(){
+  sequence++;
+  $('token').value='';
+  $('custom').value='';
+  const base=services[$('service').value]||'';
+  $('base').value=base;
+  $('base').readOnly=!!base;
+  $('reload').disabled=false;
+  $('hint').textContent=base?'Model nomini yozing yoki «Modellarni olish»ni bosing. Kalit diskka saqlanmaydi.':
+    'OpenAI formatini qo‘llaydigan ishonchli server manzilini kiriting. Kalit va vazifa shu manzilga yuboriladi.';
+  choices([]);
+}
+async function setMode(useApi){
+  const id=++sequence;
+  direct=useApi;
+  $('direct').ariaPressed=String(direct);
+  $('monitor').ariaPressed=String(!direct);
+  $('api-fields').hidden=!direct;
+  $('base').disabled=$('service').disabled=$('token').disabled=!direct;
+  $('reload').textContent=direct?'Modellarni olish':'Yangilash';
+  $('custom').value='';
+  choices([]);
+  if(!direct)return loadModels();
+  try{
+    if(!$('service').length){
+      services=await api('/services');
+      if(id!==sequence)return;
+      for(const service of Object.keys(services))$('service').add(new Option(service,service));
     }
-    $('link').disabled=!list.length;
-    $('hint').textContent=list.length?
-      'Sessiyani oxirgi vazifa boshlangan vaqtga qarab tanlang. Faqat tanlangan sessiya shu stolga ulanadi.':
-      'Bo‘sh sessiya topilmadi. Codex yoki ulangan CLI’da vazifa boshlang. Keyin «Yangilash»ni bosing.';
-  } catch {
-    $('hint').textContent='Sessiyalarni olish imkoni bo‘lmadi. Qayta urinib ko‘ring.';
-  } finally {$('reload').disabled=false;}
+    changeService();
+  }catch(e){$('hint').textContent=e.message;}
 }
-$('provider').onchange=loadSessions;
-$('reload').onclick=loadSessions;
-async function changeSeat(i,payload){
-  try {
-    const response=await fetch('/seat/'+i,{method:'POST',headers:{'X-Office':'1','Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(!response.ok)throw Error();
-    $('panel').close();
-  } catch {alert('Tanlov saqlanmadi. Oynani yangilab, qayta urinib ko‘ring.');}
-}
-$('connect').onsubmit=e=>{
-  e.preventDefault();
-  const name=$('nickname').value.trim();
-  if(name && adding>=0 && $('session').value)changeSeat(adding,{name,key:$('session').value});
+$('direct').onclick=()=>setMode(true);
+$('monitor').onclick=()=>setMode(false);
+$('service').onchange=changeService;
+$('base').oninput=()=>{
+  sequence++;
+  $('reload').disabled=false;
+  $('token').value='';
+  choices([]);
 };
-$('unlink').onclick=()=>{
+$('nickname').oninput=$('custom').oninput=$('model').onchange=validate;
+$('reload').onclick=loadModels;
+$('connect').onsubmit=async e=>{
+  e.preventDefault();
+  const i=adding;
+  if(i<0 || $('link').disabled)return;
+  const payload={name:$('nickname').value.trim(),model:selectedModel(),...(direct?connection():{})};
+  const token=direct?$('token').value.trim():'';
+  $('link').disabled=true;
+  try{
+    const {key}=await api('/seat/'+i,payload);
+    if(payload.service)tasks.set(key,{token});
+    $('panel').close();
+  }catch(error){$('hint').textContent=error.message;validate();}
+};
+$('unlink').onclick=async()=>{
   const s=agents[selected]?.session;
-  if(s)changeSeat(selected,{key:s.key,remove:true});
+  if(!s)return;
+  try{
+    await api('/seat/'+selected,{key:s.key,remove:true});
+    tasks.delete(s.key);
+    $('panel').close();
+  }catch(error){alert(error.message);}
+};
+function openTask(s){
+  $('task').hidden=!s?.service;
+  $('task-key').value=$('prompt').value=$('answer').textContent='';
+  if(!s?.service)return;
+  const state=tasks.get(s.key)||{};
+  tasks.set(s.key,state);
+  $('destination').textContent=s.base;
+  $('task-key').value=state.token||'';
+  $('prompt').value=state.prompt||'';
+  taskStatus(s);
+}
+function taskStatus(s){
+  const state=tasks.get(s.key);
+  if(!state || agents[selected]?.session?.key!==s.key)return;
+  $('send').disabled=!!state.abort || !!s.busy;
+  $('unlink').disabled=$('send').disabled;
+  $('cancel').hidden=!state.abort;
+  $('prompt').readOnly=!!state.abort;
+  $('task-key').readOnly=!!state.abort;
+  const text=state.abort?'Javob kutilmoqda…':state.text||'';
+  if($('answer').textContent!==text)$('answer').textContent=text;
+}
+$('cancel').onclick=()=>tasks.get(agents[selected]?.session?.key)?.abort?.abort();
+$('task').onsubmit=async e=>{
+  e.preventDefault();
+  const i=selected,s=agents[i]?.session;
+  if(!s?.service || $('send').disabled || !$('prompt').value.trim())return;
+  const state=tasks.get(s.key);
+  state.token=$('task-key').value.trim();
+  state.prompt=$('prompt').value.trim();
+  state.abort=new AbortController();
+  taskStatus(s);
+  try {
+    const result=await api('/run/'+i,{key:s.key,token:state.token,prompt:state.prompt},state.abort.signal);
+    state.text=result.text;
+  } catch(error){state.text=error.name==='AbortError'?'Kutish to‘xtatildi.':error.message;}
+  finally {
+    state.abort=null;
+    taskStatus(agents[i].session||s);
+    if(agents[selected]?.session?.key===s.key)$('answer').scrollIntoView({block:'nearest'});
+  }
 };
 $('settings').onclick=()=>showPanel(-1);
 $('panel').onclick=e=>{
+  if(e.target!==$('panel'))return;
   const {left,right,top,bottom}=$('panel').getBoundingClientRect();
   if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)$('panel').close();
 };
-$('panel').onclose=()=>{selected=-1;};
+$('panel').onclose=()=>{
+  selected=adding=-1;
+  sequence++;
+  $('token').value=$('task-key').value=$('prompt').value='';
+};
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onfullscreenchange=()=>{
   $('full').ariaLabel=$('full').title=document.fullscreenElement?'Ekranni kichraytirish':'To‘liq ekran';
